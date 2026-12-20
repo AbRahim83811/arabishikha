@@ -168,10 +168,49 @@ footer b{color:var(--gold2)}
 .modal-card .x{position:absolute;top:14px;right:16px;background:var(--cream);border:1px solid var(--line);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:17px}
 @media(max-width:860px){.course-grid,.inst-grid{grid-template-columns:1fr}}
 @media(max-width:860px){.hero-grid,.grid3,.grid2,.teacher{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.nav nav{display:none}.sticky-cta{display:flex}.lessons{padding-left:20px}.hero-grid{padding:42px 0 36px}}
+
+.announce{background:var(--green2);color:#fff;text-align:center;padding:9px 16px;font-weight:600;font-size:14.5px}
+.announce b{color:var(--gold2)}
+.heart{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.92);cursor:pointer;font-size:18px;display:grid;place-items:center}
+.heart.on{color:#c8102e}
+.stars{color:var(--gold);letter-spacing:2px}
+.bottom-nav{display:none}
+.video-wrap{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000;margin:14px 0}
+.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:860px){
+ .sticky-cta{display:none!important}
+ .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;background:rgba(253,249,239,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .bottom-nav a{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding:6px 2px;border-radius:10px}
+ .bottom-nav a span{display:block;font-size:20px;line-height:1.2}
+ .bottom-nav a:active{background:#e9f4ee;color:var(--green)}
+ body{padding-bottom:74px}
+ .tool{padding:20px}.modal-card{padding:22px 18px}
+ .admin-row{flex-direction:column;align-items:flex-start}
+ .searchbar{flex-direction:column}
+ h1{font-size:36px}
+}
+
+/* ট্যাবলেট (৬৪১–১০২৪px): দুই কলাম, উপরের মেনু */
+@media(min-width:641px) and (max-width:1024px){
+ .course-grid,.inst-grid,.grid3{grid-template-columns:1fr 1fr}
+ .hero-grid{grid-template-columns:1fr 1fr;gap:24px}
+ .teacher{grid-template-columns:220px 1fr}
+ .nav nav{display:flex;gap:12px;font-size:14px}
+ .bottom-nav{display:none!important}
+ body{padding-bottom:0}
+ h1{font-size:40px}
+}
+@media(min-width:641px) and (max-width:820px){
+ .nav{gap:10px}.nav nav{display:flex;gap:10px;font-size:13.5px}
+ .logo{font-size:18px}.logo small{display:none}.logo .mark{width:36px;height:36px}
+ .hero-grid{grid-template-columns:1fr}
+}
+img{max-width:100%}
 @media print{header,.sticky-cta,footer,.no-print{display:none!important}body{background:#fff}}
 </style>
 </head>
 <body>
+<div class="announce" id="announceBar"></div>
 <header><div class="wrap nav">
 <a class="logo" href="#top"><span class="mark">ع</span><span>ArabiShikha<small>আরবি শিখা • কুরআন বোঝার প্রথম ধাপ</small></span></a>
 <nav><a href="#courses">সব কোর্স</a><a href="#curriculum">পাঠ্যক্রম</a><a href="#tools">অনুশীলন</a><a href="#instructors">ইন্সট্রাক্টর</a><a href="#panel">ইন্সট্রাক্টর প্যানেল</a></nav>
@@ -212,7 +251,7 @@ footer b{color:var(--gold2)}
 
 <section id="courses"><div class="wrap">
 <div class="sec-head"><div class="tag">সব কোর্স</div><h2>আমাদের কোর্সসমূহ</h2><p>একই প্ল্যাটফর্মে একের পর এক কোর্স যোগ হবে — বিভিন্ন ইন্সট্রাক্টর তাঁদের নিজেদের কোর্স পরিচালনা করবেন।</p></div>
-<div class="searchbar"><input id="courseSearch" type="search" placeholder="🔍 কোর্স খুঁজুন…"></div>
+<div class="searchbar"><input id="courseSearch" type="search" placeholder="🔍 কোর্স খুঁজুন…"><select id="courseSort" onchange="renderCourses()" style="padding:13px 16px;border:2px solid var(--line);border-radius:999px;font-family:inherit;font-weight:700;background:#fff"><option value="new">সাজান: নতুন আগে</option><option value="rating">রেটিং অনুযায়ী</option><option value="students">শিক্ষার্থী অনুযায়ী</option><option value="wish">❤️ পছন্দেরগুলো</option></select></div>
 <div class="chips" id="courseChips"></div>
 <div class="course-grid" id="courseGrid"></div>
 <p id="noCourse" style="display:none;text-align:center;color:var(--mut)">এই নামে কোনো কোর্স পাওয়া যায়নি।</p>
@@ -323,6 +362,26 @@ footer b{color:var(--gold2)}
 </div></section>
 
 
+
+<section class="alt" id="demo"><div class="wrap">
+<div class="cta"><div style="font-size:34px">🎬</div><h2>ফ্রি ডেমো ক্লাসে যোগ দিন</h2>
+<p>ভর্তির আগে একটি ক্লাস করে দেখুন — শিক্ষকের পড়ানো আপনার জন্য উপযোগী কি না নিজেই যাচাই করুন।</p>
+<form onsubmit="return bookDemo(event)" style="max-width:560px;margin:0 auto;text-align:left">
+<div class="field"><label style="color:#fff">আপনার নাম *</label><input id="dmName" required></div>
+<div class="field"><label style="color:#fff">মোবাইল / WhatsApp *</label><input id="dmPhone" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
+<div class="field"><label style="color:#fff">কোন কোর্সের ডেমো?</label><select id="dmCourse"></select></div>
+<button class="btn gold" type="submit" style="width:100%">ফ্রি ডেমো বুক করুন</button></form></div>
+</div></section>
+
+<section id="mylearning"><div class="wrap">
+<div class="sec-head"><div class="tag">শিক্ষার্থী ড্যাশবোর্ড</div><h2>আমার শেখা</h2><p>আপনার পছন্দের কোর্স, ভর্তির আবেদন ও শেখার অগ্রগতি এক জায়গায়।</p></div>
+<div class="grid2">
+<div class="tool"><h3>❤️ পছন্দের কোর্স</h3><div id="wishList"></div>
+<h3 style="margin-top:22px">📈 আমার অগ্রগতি</h3><div id="myProgress"></div></div>
+<div class="tool"><h3>🎓 আমার ভর্তির আবেদন</h3><p class="desc">আবেদনের সময় দেওয়া মোবাইল নম্বর দিয়ে খুঁজুন।</p>
+<div class="searchbar" style="margin:0 0 14px"><input id="myPhone" inputmode="tel" placeholder="01XXXXXXXXX"><button class="btn small" onclick="findMyEnrollments()">খুঁজুন</button></div>
+<div id="myEnrollments"><p style="color:var(--mut)">এখনো খোঁজা হয়নি।</p></div></div>
+</div></div></section>
 <section id="panel"><div class="wrap">
 <div class="sec-head"><div class="tag">ইন্সট্রাক্টর প্যানেল</div><h2>কোর্স আপলোড ও পরিচালনা</h2>
 <p>ইন্সট্রাক্টর হিসেবে আবেদন করুন — অ্যাডমিন (আবদুর রহিম) অনুমোদন দিলে নিজের কোর্স আপলোড করতে পারবেন। নতুন কোর্স অ্যাডমিনের অনুমোদনের পর সবার জন্য প্রকাশিত হবে।</p></div>
@@ -352,7 +411,17 @@ footer b{color:var(--gold2)}
 
 <div class="modal" id="courseModal" onclick="if(event.target===this)this.classList.remove('on')">
 <div class="modal-card"><button class="x" onclick="document.getElementById('courseModal').classList.remove('on')">✕</button><div id="modalBody"></div></div></div>
-<section class="alt" id="faq"><div class="wrap">
+
+<section class="alt" id="support"><div class="wrap">
+<div class="sec-head"><div class="tag">সাপোর্ট</div><h2>সাহায্য দরকার?</h2><p>কোর্স, ভর্তি বা পেমেন্ট নিয়ে যেকোনো প্রশ্ন লিখুন — টিকিট তৈরি হবে এবং WhatsApp-এও পৌঁছাবে।</p></div>
+<form class="tool" style="max-width:640px;margin:0 auto" onsubmit="return sendSupport(event)">
+<div class="field"><label>আপনার নাম *</label><input id="spName" required></div>
+<div class="field"><label>মোবাইল / WhatsApp *</label><input id="spPhone" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
+<div class="field"><label>কোন কোর্স সম্পর্কে?</label><select id="spCourse"></select></div>
+<div class="field"><label>আপনার প্রশ্ন / সমস্যা *</label><textarea id="spMsg" rows="3" required></textarea></div>
+<button class="btn gold" type="submit" style="width:100%">সাপোর্ট টিকিট পাঠান</button>
+</form></div></section>
+<section id="faq"><div class="wrap">
 <div class="sec-head"><div class="tag">আপনার জিজ্ঞাসা</div><h2>সাধারণ প্রশ্ন</h2></div>
 <details class="faq"><summary>কোর্সটি করতে আগে থেকে কী জানতে হবে?</summary><p>শুধু কুরআন পড়তে জানলেই হবে। আরবি ব্যাকরণ বা অর্থ আগে থেকে জানার দরকার নেই — একদম শূন্য থেকেই শুরু।</p></details>
 <details class="faq"><summary>আমি জেনারেল ব্যাকগ্রাউন্ডের, আমার জন্য কি উপযোগী?</summary><p>হ্যাঁ। কোর্সটি মূলত সাধারণ শিক্ষার্থী ভাই-বোনদের উপযোগী করেই তৈরি। ভর্তির আগে উপরের পাঠ্যক্রম ও লেভেল টেস্ট দেখে নিলে ধারণা পরিষ্কার হবে।</p></details>
@@ -380,6 +449,7 @@ footer b{color:var(--gold2)}
 <div class="field"><label>কার জন্য?</label><select id="fWho"><option>নিজের জন্য</option><option>সন্তানের জন্য</option><option>পরিবারের অন্য কারো জন্য</option></select></div>
 <div class="field"><label>বর্তমান অবস্থা</label><select id="fLevel"><option>কুরআন পড়তে পারি, অর্থ বুঝি না</option><option>কিছু কিছু শব্দের অর্থ জানি</option><option>আগে কিছুটা আরবি শিখেছি</option><option>একদম নতুন</option></select></div>
 <div class="field"><label>কোন সময়ে ক্লাস সুবিধাজনক?</label><input id="fTime" placeholder="যেমন: রাত ৯টার পর / সকালে"></div>
+<div class="field"><label>কুপন কোড (যদি থাকে)</label><div class="row"><input id="fCoupon" placeholder="যেমন: WELCOME10" style="flex:1;padding:13px 16px;border:2px solid var(--line);border-radius:12px;font-family:inherit;font-size:16px"><button class="btn small ghost" type="button" onclick="checkCoupon()">যাচাই</button></div><p id="couponMsg" style="font-size:14px;font-weight:700"></p></div>
 <button class="btn gold" type="submit" style="width:100%">💬 WhatsApp-এ আবেদন পাঠান</button>
 <p style="font-size:13.5px;color:var(--mut);margin-top:10px;text-align:center">আবেদন পাঠালে WhatsApp খুলবে — শুধু Send চাপলেই হবে।</p>
 </form>
@@ -398,6 +468,7 @@ footer b{color:var(--gold2)}
 <div><b>দ্রুত লিংক</b><br><a href="#curriculum">পাঠ্যক্রম</a> • <a href="#leveltest">লেভেল টেস্ট</a> • <a href="#enroll">ভর্তি</a></div>
 </div></footer>
 
+<nav class="bottom-nav"><a href="#top"><span>🏠</span>হোম</a><a href="#courses"><span>📚</span>কোর্স</a><a href="#tools"><span>✏️</span>অনুশীলন</a><a href="#mylearning"><span>🎓</span>আমার শেখা</a><a href="#support"><span>🛟</span>সাপোর্ট</a></nav>
 <div class="sticky-cta"><a class="btn ghost" href="#leveltest">লেভেল টেস্ট</a><a class="btn gold" href="#enroll">ভর্তি হোন</a></div>
 <div class="toast" id="toast"></div>
 
@@ -475,7 +546,8 @@ function enroll(e){e.preventDefault();
 const name=$('fName').value.trim(),phone=$('fPhone').value.trim();
 if(name.length<3){toast('শিক্ষার্থীর পূর্ণ নাম লিখুন');return false}
 if(!/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,''))){toast('সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)');return false}
-const msg=`আসসালামু আলাইকুম। আমি ArabiShikha-তে ভর্তি হতে চাই।\n\nনাম: ${name}\nমোবাইল: ${phone}\nকোর্স: ${$('fCourse').value}\nকার জন্য: ${$('fWho').value}\nবর্তমান অবস্থা: ${$('fLevel').value}\nসুবিধাজনক সময়: ${$('fTime').value||'জানানো হয়নি'}`;
+const msg=`আসসালামু আলাইকুম। আমি ArabiShikha-তে ভর্তি হতে চাই।\n\nনাম: ${name}\nমোবাইল: ${phone}\nকোর্স: ${$('fCourse').value}\nকার জন্য: ${$('fWho').value}\nবর্তমান অবস্থা: ${$('fLevel').value}\nসুবিধাজনক সময়: ${$('fTime').value||'জানানো হয়নি'}${validCoupon?`\nকুপন: ${validCoupon.code} (${bn(validCoupon.percent)}% ছাড়)`:''}`;
+try{store.enrollments=store.enrollments||[];store.enrollments.push({id:'enr-'+Date.now(),name,phone,course:$('fCourse').value,who:$('fWho').value,level:$('fLevel').value,time:$('fTime').value,status:'new',at:new Date().toISOString()});saveStore()}catch(e){}
 window.open('https://wa.me/8801977783811?text='+encodeURIComponent(msg),'_blank');
 toast('WhatsApp খুলছে — Send চাপলেই আবেদন পৌঁছে যাবে ✓');return false}
 
@@ -487,7 +559,11 @@ const seedCourses=[
 {id:'kids-arabic',title:'শিশুদের আরবি পরিচিতি',cat:'শিশুদের জন্য',level:'শিশু',lessons:'শীঘ্রই আসছে',fee:'শীঘ্রই ঘোষণা হবে',instructor:'abdur',status:'soon',cover:'ن',color:'linear-gradient(150deg,#14655a,#0b5d43)',desc:'খেলার ছলে হরফ, শব্দ ও ছোট ছোট বাক্য — শিশুদের জন্য আরবির প্রথম পরিচয়।',syllabus:'বিস্তারিত শীঘ্রই জানানো হবে'}];
 let store=JSON.parse(localStorage.getItem('arabishikha-store')||'null');
 if(!store){store={instructors:seedInstructors,courses:seedCourses,accounts:[{email:'admin@arabishikha',pass:'admin123',role:'admin',name:'আবদুর রহিম (অ্যাডমিন)'}]};saveStore()}
+store.reviews=store.reviews||[];store.coupons=store.coupons||[];store.announcement=store.announcement||'🌿 <b>ভর্তি চলছে</b> — প্রাথমিক আরবি ভাষা শিক্ষা কোর্সে আজই আবেদন করুন';store.sales=store.sales||[];store.support=store.support||[];store.ledger=store.ledger||[];store.enrollments=store.enrollments||[];
 function saveStore(){localStorage.setItem('arabishikha-store',JSON.stringify(store))}
+const money=n=>'৳'+bn(Math.round(n).toLocaleString('en-IN'));
+const courseSales=id=>store.sales.filter(x=>x.courseId===id);
+const courseTotal=id=>courseSales(id).reduce((a,x)=>a+ +x.amount,0);
 let session=JSON.parse(sessionStorage.getItem('arabishikha-session')||'null');
 const instName=id=>{const i=store.instructors.find(x=>x.id===id);return i?i.name:'—'};
 let activeCat='সব';
@@ -495,13 +571,19 @@ function renderCourses(){
  const cats=['সব',...new Set(store.courses.filter(c=>c.status!=='draft').map(c=>c.cat))];
  $('courseChips').innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'sel':''}" onclick="activeCat='${c}';renderCourses()">${c}</button>`).join('');
  const q=($('courseSearch').value||'').trim();
- const list=store.courses.filter(c=>(c.status==='published'||c.status==='soon')&&(activeCat==='সব'||c.cat===activeCat)&&(!q||(c.title+c.cat+instName(c.instructor)).includes(q)));
+ let list=store.courses.filter(c=>(c.status==='published'||c.status==='soon')&&(activeCat==='সব'||c.cat===activeCat)&&(!q||(c.title+c.cat+instName(c.instructor)).includes(q)));
+ const sort=$('courseSort')?$('courseSort').value:'new';
+ if(sort==='wish')list=list.filter(c=>wish.includes(c.id));
+ if(sort==='rating')list.sort((a,b)=>avgRating(b.id)-avgRating(a.id));
+ if(sort==='students')list.sort((a,b)=>courseSales(b.id).length-courseSales(a.id).length);
  $('courseGrid').innerHTML=list.map(c=>`<div class="course-card">
-  <div class="cover" style="background:${c.color||'linear-gradient(150deg,#0b5d43,#083f2e)'}"><span class="badge ${c.status==='soon'?'soon':''}">${c.status==='soon'?'শীঘ্রই আসছে':c.level}</span><span class="ar">${c.cover||'ع'}</span></div>
+  <div class="cover" style="background:${c.color||'linear-gradient(150deg,#0b5d43,#083f2e)'}"><span class="badge ${c.status==='soon'?'soon':''}">${c.status==='soon'?'শীঘ্রই আসছে':c.level}</span><button class="heart ${wish.includes(c.id)?'on':''}" onclick="toggleWish('${c.id}')" aria-label="পছন্দের তালিকা">${wish.includes(c.id)?'♥':'♡'}</button><span class="ar">${c.cover||'ع'}</span></div>
   <div class="course-body"><h3>${c.title}</h3>
-  <div class="meta">👨‍🏫 ${instName(c.instructor)}<br>📚 ${c.lessons} • ${c.cat}</div>
+  <div class="meta">👨‍🏫 ${instName(c.instructor)}<br>📚 ${c.lessons} • ${c.cat}<br>${ratingHtml(c.id)} ${courseSales(c.id).length?`• 👥 ${bn(courseSales(c.id).length)} জন ভর্তি`:''}${batchHtml(c)}</div>
   <div class="foot"><span class="fee">${c.fee}</span><button class="btn small" onclick="openCourse('${c.id}')">বিস্তারিত</button></div></div></div>`).join('');
  $('noCourse').style.display=list.length?'none':'block';
+ $('dmCourse').innerHTML=store.courses.filter(c=>c.status==='published').map(c=>`<option>${c.title}</option>`).join('');
+ $('spCourse').innerHTML='<option>সাধারণ জিজ্ঞাসা</option>'+store.courses.filter(c=>c.status==='published').map(c=>`<option>${c.title}</option>`).join('');
  $('fCourse').innerHTML=store.courses.filter(c=>c.status==='published').map(c=>`<option>${c.title}</option>`).join('')+'<option>অন্যান্য / জানতে চাই</option>';
 }
 function openCourse(id){const c=store.courses.find(x=>x.id===id);if(!c)return;
@@ -510,7 +592,15 @@ function openCourse(id){const c=store.courses.find(x=>x.id===id);if(!c)return;
  <p style="text-align:center;color:var(--mut)">👨‍🏫 ${instName(c.instructor)} • 📚 ${c.lessons} • ${c.level}</p>
  <p style="margin:16px 0">${c.desc}</p>
  <h4 style="color:var(--green2)">যা যা শিখবেন</h4><ul class="checks">${(c.syllabus||'').split('\n').filter(Boolean).map(l=>`<li>${l}</li>`).join('')}</ul>
- <p style="margin:14px 0"><b>ফি:</b> ${c.fee}</p>
+ ${videoHtml(c)}${c.note?`<p><a class="btn small ghost" href="${c.note}" target="_blank">📄 কোর্সের নোট দেখুন</a></p>`:''}
+ <p style="margin:14px 0"><b>ফি:</b> ${c.fee}${batchHtml(c)}</p>
+ <h4 style="color:var(--green2);margin-top:18px">⭐ শিক্ষার্থীদের মতামত ${ratingHtml(c.id)}</h4>
+ <div>${store.reviews.filter(r=>r.courseId===c.id&&r.status==='approved').map(r=>`<div class="admin-row"><span><span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span> <b>${r.name}</b><br><small>${r.text}</small></span></div>`).join('')||'<p style="color:var(--mut)">এখনো কোনো মতামত নেই — প্রথম মতামতটি আপনিই দিন।</p>'}</div>
+ <div class="field" style="margin-top:14px"><label>আপনার নাম</label><input id="rvName"></div>
+ <div class="field"><label>রেটিং</label><select id="rvStars"><option value="5">★★★★★ (৫)</option><option value="4">★★★★ (৪)</option><option value="3">★★★ (৩)</option><option value="2">★★ (২)</option><option value="1">★ (১)</option></select></div>
+ <div class="field"><label>মতামত</label><textarea id="rvText" rows="2"></textarea></div>
+ <div class="row"><button class="btn small" onclick="submitReview('${c.id}')">মতামত পাঠান</button>
+ <button class="btn small ghost" onclick="shareCourse('${c.title.replace(/'/g,'')}')">🔗 শেয়ার করুন</button></div>
  ${c.status==='published'?`<button class="btn gold" style="width:100%" onclick="enrollCourse('${c.title.replace(/'/g,"")}')">এই কোর্সে ভর্তি হোন</button>`:`<button class="btn ghost" style="width:100%" onclick="enrollCourse('${c.title.replace(/'/g,"")} (শীঘ্রই)')">আগ্রহ জানিয়ে রাখুন</button>`}`;
  $('courseModal').classList.add('on')}
 function enrollCourse(t){$('courseModal').classList.remove('on');const sel=$('fCourse');[...sel.options].forEach(o=>{if(o.text===t)sel.value=o.text});document.getElementById('enroll').scrollIntoView({behavior:'smooth'});toast('কোর্সটি ফর্মে বসিয়ে দিয়েছি ✓')}
@@ -552,35 +642,191 @@ function renderDash(){const b=$('dashBody');
   h+=`<h3 style="margin:18px 0 10px;color:var(--green2)">⏳ প্রকাশের অপেক্ষায় কোর্স (${bn(pendC.length)})</h3>`+
    (pendC.map(c=>`<div class="admin-row"><span><b>${c.title}</b><br><small>ইন্সট্রাক্টর: ${instName(c.instructor)} • ${c.cat}</small></span><button class="btn small" onclick="approveCourse('${c.id}')">প্রকাশ করুন</button></div>`).join('')||'<p style="color:var(--mut)">কোনো অপেক্ষমাণ কোর্স নেই।</p>');
  }
+ if(session.role==='admin'){h+=adminExtra()}
  const myId=session.role==='admin'?'abdur':session.instructorId;
  const mine=store.courses.filter(c=>c.instructor===myId);
  h+=`<h3 style="margin:18px 0 10px;color:var(--green2)">📚 আমার কোর্স (${bn(mine.length)})</h3>`+
   (mine.map(c=>`<div class="admin-row"><span><b>${c.title}</b> <span class="status ${c.status==='published'?'ok':''}">${{published:'প্রকাশিত',pending:'অনুমোদনের অপেক্ষায়',soon:'শীঘ্রই আসছে',draft:'খসড়া'}[c.status]||c.status}</span><br><small>${c.cat} • ${c.lessons}</small></span></div>`).join('')||'<p style="color:var(--mut)">এখনো কোনো কোর্স নেই। নিচে প্রথম কোর্সটি যোগ করুন।</p>');
+ h+=instructorExtra(myId);
  h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">➕ নতুন কোর্স আপলোড</h3>
  <div class="field"><label>কোর্সের নাম *</label><input id="ncTitle" placeholder="যেমন: তাজউইদ শিক্ষা কোর্স"></div>
  <div class="grid2"><div class="field"><label>বিভাগ</label><select id="ncCat"><option>আরবি ভাষা</option><option>কুরআন শিক্ষা</option><option>ইসলামিক স্টাডিজ</option><option>শিশুদের জন্য</option><option>নারীদের জন্য</option></select></div>
  <div class="field"><label>স্তর</label><select id="ncLevel"><option>শূন্য থেকে</option><option>প্রাথমিক</option><option>মধ্যম</option><option>উন্নত</option><option>শিশু</option></select></div></div>
  <div class="grid2"><div class="field"><label>পাঠ / মেয়াদ</label><input id="ncLessons" placeholder="যেমন: ২০টি পাঠ • ৩ মাস"></div>
  <div class="field"><label>ফি</label><input id="ncFee" placeholder="যেমন: ৳১,০০০ / মাস"></div></div>
- <div class="field"><label>কোর্সের বিবরণ</label><textarea id="ncDesc" rows="3" placeholder="কাদের জন্য, কী শেখানো হবে"></textarea></div>
+ <div class="grid2"><div class="field"><label>পরবর্তী ব্যাচ শুরুর তারিখ</label><input id="ncBatch" type="date"></div>
+<div class="field"><label>ভিডিও পাঠের YouTube লিংক</label><input id="ncVideo" placeholder="https://youtube.com/watch?v=…"></div></div>
+<div class="field"><label>নোট / PDF লিংক</label><input id="ncNote" placeholder="https://…"></div>
+<div class="field"><label>কোর্সের বিবরণ</label><textarea id="ncDesc" rows="3" placeholder="কাদের জন্য, কী শেখানো হবে"></textarea></div>
  <div class="field"><label>পাঠ্যক্রম (প্রতি লাইনে একটি বিষয়)</label><textarea id="ncSyllabus" rows="4" placeholder="প্রথম বিষয়&#10;দ্বিতীয় বিষয়"></textarea></div>
  <button class="btn gold" onclick="addCourse()">কোর্স জমা দিন</button>
  <p style="color:var(--mut);font-size:14px;margin-top:10px">${session.role==='admin'?'অ্যাডমিনের কোর্স সরাসরি প্রকাশিত হবে।':'জমা দেওয়ার পর অ্যাডমিন অনুমোদন দিলে কোর্সটি সবার জন্য প্রকাশিত হবে।'}</p>
  <div class="row" style="margin-top:18px"><button class="btn small ghost" onclick="exportData()">⬇ তথ্য ব্যাকআপ (JSON)</button></div>`;
  b.innerHTML=h}
 function approveInst(id){const i=store.instructors.find(x=>x.id===id);if(i){i.status='approved';saveStore();renderInstructors();renderDash();toast(i.name+' এখন অনুমোদিত ইন্সট্রাক্টর ✓')}}
-function approveCourse(id){const c=store.courses.find(x=>x.id===id);if(c){c.status='published';saveStore();renderCourses();renderInstructors();renderDash();toast('কোর্স প্রকাশিত হয়েছে ✓')}}
+function approveCourse(id){const c=store.courses.find(x=>x.id===id);if(c){c.status='published';saveStore();renderCourses();renderInstructors();
+
+renderDash();toast('কোর্স প্রকাশিত হয়েছে ✓')}}
 function addCourse(){const title=$('ncTitle').value.trim();if(title.length<4){toast('কোর্সের নাম লিখুন');return}
  const myId=session.role==='admin'?'abdur':session.instructorId;
  store.courses.push({id:'course-'+Date.now(),title,cat:$('ncCat').value,level:$('ncLevel').value,
   lessons:$('ncLessons').value.trim()||'বিস্তারিত শীঘ্রই',fee:$('ncFee').value.trim()||'ফি জানতে WhatsApp করুন',
   instructor:myId,status:session.role==='admin'?'published':'pending',cover:'ع',
-  color:'linear-gradient(150deg,#0b5d43,#083f2e)',desc:$('ncDesc').value.trim(),syllabus:$('ncSyllabus').value.trim()});
- saveStore();renderCourses();renderInstructors();renderDash();
+  color:'linear-gradient(150deg,#0b5d43,#083f2e)',desc:$('ncDesc').value.trim(),syllabus:$('ncSyllabus').value.trim(),batchDate:$('ncBatch').value,video:$('ncVideo').value.trim(),note:$('ncNote').value.trim()});
+ saveStore();renderCourses();renderInstructors();
+
+renderDash();
  toast(session.role==='admin'?'কোর্স প্রকাশিত হয়েছে ✓':'কোর্স জমা হয়েছে — অ্যাডমিন অনুমোদনের পর প্রকাশিত হবে ✓')}
+
+function adminExtra(){
+ const totalSales=store.sales.reduce((a,x)=>a+ +x.amount,0);
+ const instDue=store.sales.reduce((a,x)=>a+ +x.amount*(+x.share||0)/100,0);
+ const income=store.ledger.filter(x=>x.type==='income').reduce((a,x)=>a+ +x.amount,0);
+ const expense=store.ledger.filter(x=>x.type==='expense').reduce((a,x)=>a+ +x.amount,0);
+ const openTickets=store.support.filter(x=>x.status==='open').length;
+ let h=`<h3 style="margin:22px 0 10px;color:var(--green2)">📊 অ্যাডমিন ওভারভিউ — সবকিছু এক নজরে</h3>
+ <div class="stats" style="padding:0 0 8px">
+ <div class="stat"><b>${bn(store.instructors.filter(i=>i.status==='approved').length)}</b><span>অনুমোদিত ইন্সট্রাক্টর</span></div>
+ <div class="stat"><b>${bn(store.courses.filter(c=>c.status==='published').length)}</b><span>প্রকাশিত কোর্স</span></div>
+ <div class="stat"><b>${money(totalSales)}</b><span>মোট সেল (${bn(store.sales.length)}টি)</span></div>
+ <div class="stat"><b>${bn(openTickets)}</b><span>খোলা সাপোর্ট টিকিট</span></div></div>
+ <p style="font-weight:700">ইন্সট্রাক্টরদের মোট পাওনা: ${money(instDue)} • প্ল্যাটফর্মের অংশ: ${money(totalSales-instDue)} • খাতার ব্যালান্স: ${money(income-expense)}</p>`;
+
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">👨‍🏫 সব ইন্সট্রাক্টর (${bn(store.instructors.length)})</h3>`+
+ store.instructors.map(i=>{const cs=store.courses.filter(c=>c.instructor===i.id);
+  const sold=cs.reduce((a,c)=>a+courseTotal(c.id),0);
+  return `<div class="admin-row"><span><b>${i.name}</b> <span class="status ${i.status==='approved'?'ok':''}">${i.status==='approved'?'অনুমোদিত':'অপেক্ষমাণ'}</span><br><small>${i.role||''} • ${i.email||''} • কোর্স ${bn(cs.length)}টি • সেল ${money(sold)}</small></span>
+  ${i.id!=='abdur'?`<button class="btn small ghost" onclick="toggleInst('${i.id}')">${i.status==='approved'?'স্থগিত করুন':'অনুমোদন দিন'}</button>`:''}</div>`}).join('');
+
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">📚 সব কোর্স (${bn(store.courses.length)})</h3>`+
+ store.courses.map(c=>`<div class="admin-row"><span><b>${c.title}</b> <span class="status ${c.status==='published'?'ok':''}">${{published:'প্রকাশিত',pending:'অপেক্ষমাণ',soon:'শীঘ্রই',draft:'খসড়া'}[c.status]||c.status}</span><br><small>${instName(c.instructor)} • সেল ${bn(courseSales(c.id).length)}টি • ${money(courseTotal(c.id))}</small></span>
+ <button class="btn small ghost" onclick="toggleCourse('${c.id}')">${c.status==='published'?'লুকিয়ে রাখুন':'প্রকাশ করুন'}</button></div>`).join('');
+
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">🎓 ভর্তি আবেদন (${bn(store.enrollments.length)})</h3>`+
+ (store.enrollments.slice().reverse().map(e=>`<div class="admin-row"><span><b>${e.name}</b> • ${e.phone}<br><small>${e.course} • ${new Date(e.at).toLocaleDateString('bn-BD')}</small></span>
+ <select onchange="setEnrollStatus('${e.id}',this.value)" style="padding:8px;border-radius:8px;border:2px solid var(--line);font-family:inherit">
+ ${['new','contacted','enrolled','paid'].map(st=>`<option value="${st}" ${e.status===st?'selected':''}>${{new:'নতুন',contacted:'যোগাযোগ হয়েছে',enrolled:'ভর্তি সম্পন্ন',paid:'পেমেন্ট হয়েছে'}[st]}</option>`).join('')}</select></div>`).join('')||'<p style="color:var(--mut)">এখনো কোনো আবেদন আসেনি।</p>');
+
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">💰 সেল / পেমেন্ট যোগ করুন</h3>
+ <div class="grid2"><div class="field"><label>কোর্স</label><select id="saleCourse">${store.courses.map(c=>`<option value="${c.id}">${c.title} — ${instName(c.instructor)}</option>`).join('')}</select></div>
+ <div class="field"><label>শিক্ষার্থীর নাম</label><input id="saleStudent" placeholder="নাম"></div></div>
+ <div class="grid2"><div class="field"><label>পরিমাণ (টাকা) *</label><input id="saleAmount" type="number" min="1" placeholder="1000"></div>
+ <div class="field"><label>ইন্সট্রাক্টরের অংশ (%)</label><input id="saleShare" type="number" min="0" max="100" value="70"></div></div>
+ <div class="field"><label>পেমেন্ট মাধ্যম</label><select id="saleMethod"><option>বিকাশ</option><option>নগদ</option><option>ব্যাংক</option><option>ক্যাশ</option></select></div>
+ <button class="btn" onclick="addSale()">সেল সংরক্ষণ করুন</button>
+ <div style="margin-top:14px">${store.sales.slice().reverse().slice(0,20).map(x=>{const c=store.courses.find(y=>y.id===x.courseId);
+  return `<div class="admin-row"><span><b>${money(x.amount)}</b> — ${c?c.title:''}<br><small>${x.student||''} • ${x.method} • ইন্সট্রাক্টর ${bn(x.share)}% (${money(x.amount*x.share/100)}) • ${new Date(x.at).toLocaleDateString('bn-BD')}</small></span></div>`}).join('')||'<p style="color:var(--mut)">এখনো কোনো সেল রেকর্ড নেই।</p>'}</div>`;
+
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">🛟 সাপোর্ট টিকিট (${bn(store.support.length)})</h3>`+supportRows(store.support);
+
+ const bal=income-expense;
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">🧾 হিসাব খাতা — ব্যালান্স ${money(bal)}</h3>
+ <div class="grid2"><div class="field"><label>ধরন</label><select id="ledType"><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div>
+ <div class="field"><label>পরিমাণ (টাকা)</label><input id="ledAmount" type="number" min="1"></div></div>
+ <div class="field"><label>বিবরণ</label><input id="ledNote" placeholder="যেমন: ফেসবুক বিজ্ঞাপন / ডোমেইন খরচ"></div>
+ <button class="btn ghost" onclick="addLedger()">খাতায় যোগ করুন</button>
+ <div style="margin-top:14px">${store.ledger.slice().reverse().slice(0,20).map(x=>`<div class="admin-row"><span>${x.type==='income'?'🟢 আয়':'🔴 ব্যয়'} <b>${money(x.amount)}</b><br><small>${x.note||''} • ${new Date(x.at).toLocaleDateString('bn-BD')}</small></span></div>`).join('')||'<p style="color:var(--mut)">খাতা এখনো খালি।</p>'}</div>`;
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">⭐ মতামত অনুমোদন (${bn(store.reviews.filter(r=>r.status==='pending').length)} অপেক্ষমাণ)</h3>`+
+ (store.reviews.filter(r=>r.status==='pending').map(r=>{const c=store.courses.find(x=>x.id===r.courseId);
+  return `<div class="admin-row"><span><span class="stars">${'★'.repeat(r.stars)}</span> <b>${r.name}</b> — ${c?c.title:''}<br><small>${r.text}</small></span><button class="btn small" onclick="approveReview('${r.id}')">প্রকাশ করুন</button></div>`}).join('')||'<p style="color:var(--mut)">অপেক্ষমাণ মতামত নেই।</p>');
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">🎟️ কুপন কোড</h3>
+ <div class="grid2"><div class="field"><label>কোড</label><input id="cpCode" placeholder="WELCOME10"></div>
+ <div class="field"><label>ছাড় (%)</label><input id="cpPercent" type="number" min="1" max="100" value="10"></div></div>
+ <button class="btn ghost" onclick="addCoupon()">কুপন তৈরি করুন</button>
+ <div style="margin-top:10px">${store.coupons.map(c=>`<div class="admin-row"><span><b>${c.code}</b> — ${bn(c.percent)}% ছাড়</span></div>`).join('')||'<p style="color:var(--mut)">কোনো কুপন নেই।</p>'}</div>
+ <h3 style="margin:22px 0 10px;color:var(--green2)">📢 উপরের ঘোষণা বার্তা</h3>
+ <div class="field"><input id="annText" value="${store.announcement.replace(/"/g,'&quot;')}"></div>
+ <button class="btn ghost" onclick="saveAnnouncement()">ঘোষণা হালনাগাদ করুন</button>`;
+ return h}
+function supportRows(list){
+ return list.slice().reverse().map(t=>`<div class="admin-row"><span><b>${t.name}</b> • ${t.phone} <span class="status ${t.status==='resolved'?'ok':''}">${t.status==='resolved'?'সমাধান হয়েছে':'খোলা'}</span><br><small>${t.course||''} — ${t.msg}</small></span>
+ <span class="row"><a class="btn small ghost" target="_blank" href="https://wa.me/88${t.phone.replace(/\D/g,'')}">WhatsApp উত্তর</a>
+ <button class="btn small" onclick="toggleTicket('${t.id}')">${t.status==='resolved'?'আবার খুলুন':'সমাধান হয়েছে'}</button></span></div>`).join('')||'<p style="color:var(--mut)">কোনো টিকিট নেই।</p>'}
+function instructorExtra(myId){
+ const myCourses=store.courses.filter(c=>c.instructor===myId);
+ const mySales=store.sales.filter(x=>myCourses.some(c=>c.id===x.courseId));
+ const earned=mySales.reduce((a,x)=>a+ +x.amount*(+x.share||0)/100,0);
+ const myTickets=store.support.filter(t=>myCourses.some(c=>c.title===t.course));
+ return `<h3 style="margin:22px 0 10px;color:var(--green2)">💰 আমার সেল ও আয়</h3>
+ <p style="font-weight:700">মোট সেল: ${bn(mySales.length)}টি • ${money(mySales.reduce((a,x)=>a+ +x.amount,0))} • আমার পাওনা: ${money(earned)}</p>
+ <h3 style="margin:18px 0 10px;color:var(--green2)">🛟 আমার কোর্সের সাপোর্ট (${bn(myTickets.length)})</h3>`+supportRows(myTickets)}
+function toggleInst(id){const i=store.instructors.find(x=>x.id===id);if(i){i.status=i.status==='approved'?'pending':'approved';saveStore();renderInstructors();renderDash();toast(i.name+': '+(i.status==='approved'?'অনুমোদিত ✓':'স্থগিত'))}}
+function toggleCourse(id){const c=store.courses.find(x=>x.id===id);if(c){c.status=c.status==='published'?'draft':'published';saveStore();renderCourses();renderInstructors();
+
+renderDash();toast(c.title+': '+(c.status==='published'?'প্রকাশিত ✓':'লুকানো হয়েছে'))}}
+function setEnrollStatus(id,st){const e=store.enrollments.find(x=>x.id===id);if(e){e.status=st;saveStore();toast('আবেদনের অবস্থা হালনাগাদ হয়েছে ✓')}}
+function addSale(){const amount=+$('saleAmount').value;if(!amount||amount<1){toast('সেলের পরিমাণ লিখুন');return}
+ store.sales.push({id:'sale-'+Date.now(),courseId:$('saleCourse').value,student:$('saleStudent').value.trim(),amount,share:Math.min(100,Math.max(0,+$('saleShare').value||0)),method:$('saleMethod').value,at:new Date().toISOString()});
+ saveStore();renderDash();toast('সেল সংরক্ষিত হয়েছে ✓ '+money(amount))}
+function addLedger(){const amount=+$('ledAmount').value;if(!amount||amount<1){toast('পরিমাণ লিখুন');return}
+ store.ledger.push({id:'led-'+Date.now(),type:$('ledType').value,amount,note:$('ledNote').value.trim(),at:new Date().toISOString()});
+ saveStore();renderDash();toast('খাতায় যোগ হয়েছে ✓')}
+function toggleTicket(id){const t=store.support.find(x=>x.id===id);if(t){t.status=t.status==='resolved'?'open':'resolved';saveStore();renderDash();toast('টিকিট হালনাগাদ হয়েছে ✓')}}
+function sendSupport(e){e.preventDefault();const name=$('spName').value.trim(),phone=$('spPhone').value.trim(),msg=$('spMsg').value.trim();
+ if(!/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,''))){toast('সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন');return false}
+ store.support.push({id:'tkt-'+Date.now(),name,phone,course:$('spCourse').value,msg,status:'open',at:new Date().toISOString()});saveStore();
+ window.open('https://wa.me/8801977783811?text='+encodeURIComponent(`আসসালামু আলাইকুম। ArabiShikha সাপোর্ট টিকিট:\nনাম: ${name}\nমোবাইল: ${phone}\nকোর্স: ${$('spCourse').value}\nসমস্যা: ${msg}`),'_blank');
+ toast('টিকিট তৈরি হয়েছে ✓ WhatsApp-এ Send চাপুন');e.target.reset();return false}
 function exportData(){const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(store,null,2));a.download='arabishikha-data.json';a.click()}
 $('courseSearch').addEventListener('input',renderCourses);
-renderCourses();renderInstructors();
+
+
+
+/* ===== আরও ফিচার: রিভিউ, পছন্দ, কুপন, ডেমো, আমার শেখা ===== */
+let wish=JSON.parse(localStorage.getItem('arabishikha-wish')||'[]');
+let validCoupon=null;
+function toggleWish(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];
+ localStorage.setItem('arabishikha-wish',JSON.stringify(wish));renderCourses();renderMyLearning();
+ toast(wish.includes(id)?'পছন্দের তালিকায় যোগ হয়েছে ❤️':'পছন্দের তালিকা থেকে সরানো হয়েছে')}
+function avgRating(id){const r=store.reviews.filter(x=>x.courseId===id&&x.status==='approved');
+ return r.length?r.reduce((a,x)=>a+x.stars,0)/r.length:0}
+function ratingHtml(id){const r=store.reviews.filter(x=>x.courseId===id&&x.status==='approved');
+ if(!r.length)return '<span style="color:var(--mut)">⭐ এখনো রেটিং নেই</span>';
+ const a=avgRating(id);return `<span class="stars">${'★'.repeat(Math.round(a))}${'☆'.repeat(5-Math.round(a))}</span> ${bn(a.toFixed(1))} (${bn(r.length)}টি মতামত)`}
+function batchHtml(c){if(!c.batchDate)return '';
+ const days=Math.ceil((new Date(c.batchDate)-new Date())/86400000);
+ if(days<0)return '<br>🗓️ ব্যাচ চলমান';
+ return `<br>🗓️ পরবর্তী ব্যাচ: ${new Date(c.batchDate).toLocaleDateString('bn-BD')} (আর ${bn(days)} দিন)`}
+function videoHtml(c){if(!c.video)return '';
+ const m=c.video.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/);
+ if(!m)return `<p><a class="btn small ghost" href="${c.video}" target="_blank">🎬 ভিডিও পাঠ দেখুন</a></p>`;
+ return `<div class="video-wrap"><iframe src="https://www.youtube.com/embed/${m[1]}" allowfullscreen loading="lazy" title="ভিডিও পাঠ"></iframe></div>`}
+function submitReview(courseId){const name=$('rvName').value.trim(),text=$('rvText').value.trim();
+ if(name.length<2||text.length<3){toast('নাম ও মতামত লিখুন');return}
+ store.reviews.push({id:'rv-'+Date.now(),courseId,name,stars:+$('rvStars').value,text,status:'pending',at:new Date().toISOString()});
+ saveStore();toast('মতামত পাঠানো হয়েছে ✓ অনুমোদনের পর প্রকাশিত হবে');$('courseModal').classList.remove('on')}
+function approveReview(id){const r=store.reviews.find(x=>x.id===id);if(r){r.status='approved';saveStore();renderCourses();renderDash();toast('মতামত প্রকাশিত হয়েছে ✓')}}
+function shareCourse(title){const text=`${title} — ArabiShikha-তে দেখুন: ${location.href.split('#')[0]}#courses`;
+ if(navigator.share){navigator.share({title,text,url:location.href}).catch(()=>{})}
+ else{window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')}}
+function checkCoupon(){const code=$('fCoupon').value.trim().toUpperCase();
+ const c=store.coupons.find(x=>x.code===code);
+ validCoupon=c||null;
+ $('couponMsg').textContent=c?`✓ কুপন প্রযোজ্য — ${bn(c.percent)}% ছাড় পাবেন`:'এই কোডটি সঠিক নয়';
+ $('couponMsg').style.color=c?'var(--green)':'#c8102e'}
+function addCoupon(){const code=$('cpCode').value.trim().toUpperCase(),percent=+$('cpPercent').value;
+ if(code.length<3||!percent){toast('কোড ও ছাড়ের পরিমাণ দিন');return}
+ if(store.coupons.some(c=>c.code===code)){toast('এই কোড আগেই আছে');return}
+ store.coupons.push({code,percent});saveStore();renderDash();toast('কুপন তৈরি হয়েছে: '+code)}
+function saveAnnouncement(){store.announcement=$('annText').value;saveStore();renderAnnouncement();toast('ঘোষণা হালনাগাদ হয়েছে ✓')}
+function renderAnnouncement(){$('announceBar').innerHTML=store.announcement||'';$('announceBar').style.display=store.announcement?'':'none'}
+function bookDemo(e){e.preventDefault();const name=$('dmName').value.trim(),phone=$('dmPhone').value.trim();
+ if(!/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,''))){toast('সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন');return false}
+ store.enrollments.push({id:'demo-'+Date.now(),name,phone,course:$('dmCourse').value+' (ফ্রি ডেমো)',who:'নিজের জন্য',level:'',time:'',status:'new',at:new Date().toISOString()});saveStore();
+ window.open('https://wa.me/8801977783811?text='+encodeURIComponent(`আসসালামু আলাইকুম। আমি ফ্রি ডেমো ক্লাসে যোগ দিতে চাই।\nনাম: ${name}\nমোবাইল: ${phone}\nকোর্স: ${$('dmCourse').value}`),'_blank');
+ toast('ডেমো বুকিং হয়েছে ✓ WhatsApp-এ Send চাপুন');e.target.reset();return false}
+function renderMyLearning(){
+ const wl=$('wishList');if(!wl)return;
+ const items=store.courses.filter(c=>wish.includes(c.id));
+ wl.innerHTML=items.map(c=>`<div class="admin-row"><span><b>${c.title}</b><br><small>${instName(c.instructor)} • ${c.fee}</small></span><button class="btn small" onclick="openCourse('${c.id}')">দেখুন</button></div>`).join('')||'<p style="color:var(--mut)">কোর্সের কার্ডে ♡ চাপলেই এখানে জমা হবে।</p>';
+ const knownN=JSON.parse(localStorage.getItem('arabishikha-known')||'[]').length;
+ $('myProgress').innerHTML=`<p>🃏 শেখা কুরআনী শব্দ: <b>${bn(knownN)}/১০টি</b></p>
+ <div class="progress"><i style="width:${knownN*10}%"></i></div>
+ <p style="color:var(--mut);font-size:14.5px">প্রতিদিনের অনুশীলন ও লেভেল টেস্টের জন্য <a href="#tools" style="color:var(--green);text-decoration:underline">অনুশীলন অংশে</a> যান।</p>`}
+function findMyEnrollments(){const phone=$('myPhone').value.replace(/[\s-]/g,'');
+ const mine=store.enrollments.filter(e=>e.phone.replace(/[\s-]/g,'')===phone);
+ $('myEnrollments').innerHTML=mine.map(e=>`<div class="admin-row"><span><b>${e.course}</b><br><small>${new Date(e.at).toLocaleDateString('bn-BD')} • অবস্থা: ${{new:'নতুন',contacted:'যোগাযোগ হয়েছে',enrolled:'ভর্তি সম্পন্ন',paid:'পেমেন্ট হয়েছে'}[e.status]||e.status}</small></span></div>`).join('')||'<p style="color:var(--mut)">এই নম্বরে কোনো আবেদন পাওয়া যায়নি।</p>'}
+renderAnnouncement();renderCourses();renderInstructors();renderMyLearning();
 </script>
 </body>
 </html>
