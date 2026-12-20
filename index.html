@@ -206,6 +206,7 @@ footer b{color:var(--gold2)}
  .hero-grid{grid-template-columns:1fr}
 }
 img{max-width:100%}
+body.big{font-size:18.5px}body.big p,body.big li{font-size:1.06em}
 @media print{header,.sticky-cta,footer,.no-print{display:none!important}body{background:#fff}}
 </style>
 </head>
@@ -214,6 +215,7 @@ img{max-width:100%}
 <header><div class="wrap nav">
 <a class="logo" href="#top"><span class="mark">ع</span><span>ArabiShikha<small>আরবি শিখা • কুরআন বোঝার প্রথম ধাপ</small></span></a>
 <nav><a href="#courses">সব কোর্স</a><a href="#curriculum">পাঠ্যক্রম</a><a href="#tools">অনুশীলন</a><a href="#instructors">ইন্সট্রাক্টর</a><a href="#panel">ইন্সট্রাক্টর প্যানেল</a></nav>
+<button class="btn small ghost" onclick="toggleFont()" title="লেখা বড়/ছোট করুন">A+</button>
 <a class="btn small gold" href="#enroll">ভর্তি হোন</a>
 </div></header>
 
@@ -236,7 +238,7 @@ img{max-width:100%}
 <div style="font-size:13px;letter-spacing:1px;color:var(--gold2);font-weight:700">আজকের কুরআনী শব্দ</div>
 <div class="w ar" id="dailyWord">نُور</div>
 <div class="m" id="dailyMeaning">নূর — আলো</div>
-<button onclick="nextWord()">আরেকটি শব্দ দেখুন ↻</button>
+<button onclick="nextWord()">আরেকটি শব্দ দেখুন ↻</button> <button onclick="speakArabic(document.getElementById('dailyWord').textContent)">🔊 উচ্চারণ শুনুন</button>
 </div>
 </div>
 </div>
@@ -316,6 +318,7 @@ img{max-width:100%}
 <div class="row">
 <button class="btn small" onclick="markKnown()">✓ শিখেছি</button>
 <button class="btn small ghost" onclick="nextCard()">পরের কার্ড →</button>
+<button class="btn small ghost" onclick="speakArabic(document.getElementById('flashWord').textContent)">🔊 উচ্চারণ</button>
 <span id="flashCount" style="font-weight:700;color:var(--green)"></span>
 </div>
 <div class="progress"><i id="flashBar"></i></div>
@@ -365,6 +368,53 @@ img{max-width:100%}
 
 
 
+
+<section class="alt" id="path"><div class="wrap">
+<div class="sec-head"><div class="tag">শেখার পথ</div><h2>শূন্য থেকে কুরআন বোঝা পর্যন্ত</h2><p>ধাপে ধাপে সাজানো পথ — প্রতিটি ধাপ শেষ করে পরের ধাপে উঠুন।</p></div>
+<div class="grid3">
+<div class="card"><div class="ico">🌱</div><h3>ধাপ ১: পরিচিতি</h3><p>হরফ, মাখরাজ, হরকত ও শব্দ পড়া। কুরআন পড়তে পারলেই শুরু।</p></div>
+<div class="card"><div class="ico">🧩</div><h3>ধাপ ২: বাক্য গঠন</h3><p>ইসম-ফে‘ল-হরফ, সর্বনাম, মুবতাদা-খবর — নিজে বাক্য বানানো।</p></div>
+<div class="card"><div class="ico">📖</div><h3>ধাপ ৩: কুরআনী শব্দ</h3><p>সবচেয়ে বেশি ব্যবহৃত ১০০+ শব্দ, ছোট সূরা ও দোয়ার অর্থ।</p></div>
+<div class="card"><div class="ico">🗣️</div><h3>ধাপ ৪: কথোপকথন</h3><p>সালাম, পরিচয় ও দৈনন্দিন আরবি বলার অনুশীলন।</p></div>
+<div class="card"><div class="ico">🏆</div><h3>ধাপ ৫: দীর্ঘমেয়াদি কোর্স</h3><p>কুরআন বোঝার উদ্দেশ্যে গভীর আরবি ভাষা শিক্ষা।</p></div>
+<div class="card"><div class="ico">👨‍🏫</div><h3>একক (1-to-1) পাঠ</h3><p>নিজের সময় ও গতিতে শিক্ষকের সঙ্গে সরাসরি পাঠ — নিচে বুক করুন।</p></div>
+</div></div></section>
+
+<section id="dictionary"><div class="wrap">
+<div class="sec-head"><div class="tag">ফ্রি অভিধান</div><h2>কুরআনী শব্দের অভিধান</h2><p>বাংলা অর্থ বা আরবি শব্দ লিখে খুঁজুন, উচ্চারণও শুনতে পারবেন। সাইনআপ ছাড়াই ফ্রি।</p></div>
+<div class="searchbar"><input id="dictSearch" type="search" placeholder="🔍 খুঁজুন… যেমন: আলো, نور, nur"></div>
+<div class="grid3" id="dictGrid"></div>
+</div></section>
+
+<section class="alt" id="grammar"><div class="wrap">
+<div class="sec-head"><div class="tag">ব্যাকরণ টেবিল</div><h2>এক নজরে ব্যাকরণ</h2></div>
+<div class="grid2">
+<div class="tool"><h3>সর্বনাম</h3><div id="pronounTable"></div></div>
+<div class="tool"><h3>ক্রিয়ার রূপ: <span class="ar" style="color:var(--green)">كَتَبَ</span> (লেখা)</h3><div id="verbTable"></div></div>
+</div></div></section>
+
+<section id="articles"><div class="wrap">
+<div class="sec-head"><div class="tag">আরবি টিপস</div><h2>ছোট ছোট আরবি পাঠ</h2><p>প্রতিদিনের জন্য ছোট্ট করে আরবি শেখা — ফ্রি, সাইনআপ ছাড়াই।</p></div>
+<div class="grid3" id="articleGrid"></div>
+</div></section>
+
+<section class="alt" id="onetoone"><div class="wrap">
+<div class="grid2" style="align-items:start">
+<div><div class="tag" style="color:var(--gold);font-weight:700">একক পাঠ</div>
+<h2>1-to-1 আরবি পাঠ বুক করুন</h2>
+<p style="color:var(--mut);margin:10px 0 18px">নিজের সুবিধামতো তারিখ ও সময় বেছে নিন। আবেদনটি শিক্ষকের WhatsApp-এ যাবে, সেখানেই সময় নিশ্চিত হবে।</p>
+<ul class="checks"><li><b>ব্যক্তিগত মনোযোগ</b> — শুধু আপনার জন্যই পাঠ</li>
+<li><b>নিজের গতি</b> — দুর্বল জায়গায় বেশি সময়</li>
+<li><b>৩০ বা ৬০ মিনিট</b> — পছন্দমতো মেয়াদ</li></ul></div>
+<form class="tool" onsubmit="return bookOneToOne(event)">
+<div class="field"><label>আপনার নাম *</label><input id="ooName" required></div>
+<div class="field"><label>মোবাইল / WhatsApp *</label><input id="ooPhone" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
+<div class="grid2"><div class="field"><label>তারিখ</label><input id="ooDate" type="date"></div>
+<div class="field"><label>সময়</label><input id="ooTime" type="time"></div></div>
+<div class="grid2"><div class="field"><label>মেয়াদ</label><select id="ooDur"><option>৩০ মিনিট</option><option>৬০ মিনিট</option></select></div>
+<div class="field"><label>বয়সের ধরন</label><select id="ooAge"><option>প্রাপ্তবয়স্ক</option><option>শিশু (অভিভাবক আবেদন করছেন)</option><option>কিশোর/কিশোরী</option></select></div></div>
+<button class="btn gold" type="submit" style="width:100%">1-to-1 পাঠ বুক করুন</button>
+</form></div></div></section>
 <section id="exam"><div class="wrap">
 <div class="sec-head"><div class="tag">MCQ পরীক্ষা</div><h2>নিজেকে যাচাই করুন</h2>
 <p>১০টি প্রশ্ন, ১০ মিনিট। ৭০% বা তার বেশি পেলে সার্টিফিকেটের নমুনায় আপনার নাম বসিয়ে দেওয়া হবে।</p></div>
@@ -570,7 +620,7 @@ const seedCourses=[
 {id:'kids-arabic',title:'শিশুদের আরবি পরিচিতি',cat:'শিশুদের আরবি',level:'শিশু',lessons:'শীঘ্রই আসছে',fee:'শীঘ্রই ঘোষণা হবে',instructor:'abdur',status:'soon',cover:'ن',color:'linear-gradient(150deg,#14655a,#0b5d43)',desc:'খেলার ছলে হরফ, শব্দ ও ছোট ছোট বাক্য — শিশুদের জন্য আরবির প্রথম পরিচয়।',syllabus:'বিস্তারিত শীঘ্রই জানানো হবে'}];
 let store=JSON.parse(localStorage.getItem('arabishikha-store')||'null');
 if(!store){store={instructors:seedInstructors,courses:seedCourses,accounts:[{email:'admin@arabishikha',pass:'admin123',role:'admin',name:'আবদুর রহিম (অ্যাডমিন)'}]};saveStore()}
-store.assignments=store.assignments||[];store.reviews=store.reviews||[];store.coupons=store.coupons||[];store.announcement=store.announcement||'🌿 <b>ভর্তি চলছে</b> — প্রাথমিক আরবি ভাষা শিক্ষা কোর্সে আজই আবেদন করুন';store.sales=store.sales||[];store.support=store.support||[];store.ledger=store.ledger||[];store.enrollments=store.enrollments||[];
+store.articles=store.articles||[{id:'a1',title:'হরফ চেনার সহজ উপায়',body:'আরবি হরফ ২৮টি। প্রথমে আকৃতি অনুযায়ী দল ভাগ করে শিখুন — যেমন ب ت ث একই আকৃতি, শুধু নুকতার পার্থক্য। প্রতিদিন ৫টি করে হরফ মাখরাজসহ পড়লে এক সপ্তাহেই সব হরফ চেনা হয়ে যাবে, ইনশাআল্লাহ।'},{id:'a2',title:'কুরআনের সবচেয়ে বেশি ব্যবহৃত শব্দ',body:'কুরআনে কিছু শব্দ বারবার এসেছে — যেমন ٱللَّه، رَبّ، قَالَ، كَانَ। মাত্র ১০০টি এমন শব্দ শিখলেই কুরআনের বড় একটি অংশের অর্থ আন্দাজ করা যায়। আমাদের শব্দ-কার্ড দিয়ে প্রতিদিন ৫টি করে শিখুন।'},{id:'a3',title:'সালাতের দোয়ার অর্থ জানা কেন জরুরি',body:'রুকুতে আমরা বলি سُبْحَانَ رَبِّيَ الْعَظِيم — অর্থ: আমার মহান রব পবিত্র। অর্থ বুঝে পড়লে সালাতে মনোযোগ ও খুশু বাড়ে। প্রাথমিক কোর্সের ৭ম মডিউলে সালাতের সব দোয়ার অর্থ শেখানো হয়।'}];store.assignments=store.assignments||[];store.reviews=store.reviews||[];store.coupons=store.coupons||[];store.announcement=store.announcement||'🌿 <b>ভর্তি চলছে</b> — প্রাথমিক আরবি ভাষা শিক্ষা কোর্সে আজই আবেদন করুন';store.sales=store.sales||[];store.support=store.support||[];store.ledger=store.ledger||[];store.enrollments=store.enrollments||[];
 function saveStore(){localStorage.setItem('arabishikha-store',JSON.stringify(store))}
 const money=n=>'৳'+bn(Math.round(n).toLocaleString('en-IN'));
 const courseSales=id=>store.sales.filter(x=>x.courseId===id);
@@ -751,6 +801,10 @@ function adminExtra(){
  (store.reviews.filter(r=>r.status==='pending').map(r=>{const c=store.courses.find(x=>x.id===r.courseId);
   return `<div class="admin-row"><span><span class="stars">${'★'.repeat(r.stars)}</span> <b>${r.name}</b> — ${c?c.title:''}<br><small>${r.text}</small></span><button class="btn small" onclick="approveReview('${r.id}')">প্রকাশ করুন</button></div>`}).join('')||'<p style="color:var(--mut)">অপেক্ষমাণ মতামত নেই।</p>');
  h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">📝 সব অ্যাসাইনমেন্ট (${bn(store.assignments.length)})</h3>`+assignmentRows(store.assignments);
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">✍️ আরবি টিপস / লেখা যোগ করুন</h3>
+ <div class="field"><label>শিরোনাম</label><input id="artTitle"></div>
+ <div class="field"><label>লেখা</label><textarea id="artBody" rows="3"></textarea></div>
+ <button class="btn ghost" onclick="addArticle()">লেখা প্রকাশ করুন</button>`;
  h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">🎟️ কুপন কোড</h3>
  <div class="grid2"><div class="field"><label>কোড</label><input id="cpCode" placeholder="WELCOME10"></div>
  <div class="field"><label>ছাড় (%)</label><input id="cpPercent" type="number" min="1" max="100" value="10"></div></div>
@@ -844,8 +898,14 @@ function renderMyLearning(){
  const items=store.courses.filter(c=>wish.includes(c.id));
  wl.innerHTML=items.map(c=>`<div class="admin-row"><span><b>${c.title}</b><br><small>${instName(c.instructor)} • ${c.fee}</small></span><button class="btn small" onclick="openCourse('${c.id}')">দেখুন</button></div>`).join('')||'<p style="color:var(--mut)">কোর্সের কার্ডে ♡ চাপলেই এখানে জমা হবে।</p>';
  const knownN=JSON.parse(localStorage.getItem('arabishikha-known')||'[]').length;
- $('myProgress').innerHTML=`<p>📝 MCQ পরীক্ষায় সেরা ফলাফল: <b>${bn(+(localStorage.getItem('arabishikha-exam-best')||0))}/১০</b></p><p>🃏 শেখা কুরআনী শব্দ: <b>${bn(knownN)}/১০টি</b></p>
+ const xp=knownN*10+(+(localStorage.getItem('arabishikha-exam-best')||0))*20;
+ const streak=updateStreak();
+ const badges=[xp>=50?'🌱 প্রথম ধাপ':null,xp>=150?'📖 শব্দবাজ':null,xp>=300?'🏆 আরবি তারকা':null].filter(Boolean);
+ $('myProgress').innerHTML=`<p>⭐ অভিজ্ঞতা পয়েন্ট (XP): <b>${bn(xp)}</b> • 🔥 ধারাবাহিক দিন: <b>${bn(streak)} দিন</b></p>
+ <p>${badges.length?badges.map(b=>`<span class="status ok" style="margin-right:6px">${b}</span>`).join(''):'<span style="color:var(--mut)">শব্দ শিখুন ও পরীক্ষা দিন — ব্যাজ পাবেন!</span>'}</p>
+ <p>📝 MCQ পরীক্ষায় সেরা ফলাফল: <b>${bn(+(localStorage.getItem('arabishikha-exam-best')||0))}/১০</b></p><p>🃏 শেখা কুরআনী শব্দ: <b>${bn(knownN)}/১০টি</b></p>
  <div class="progress"><i style="width:${knownN*10}%"></i></div>
+ <div class="row" style="margin-top:10px"><button class="btn small ghost" onclick="shareReport()">📋 রিপোর্ট কার্ড শেয়ার করুন</button></div>
  <p style="color:var(--mut);font-size:14.5px">প্রতিদিনের অনুশীলন ও লেভেল টেস্টের জন্য <a href="#tools" style="color:var(--green);text-decoration:underline">অনুশীলন অংশে</a> যান।</p>`}
 function findMyEnrollments(){const phone=$('myPhone').value.replace(/[\s-]/g,'');
  const mine=store.enrollments.filter(e=>e.phone.replace(/[\s-]/g,'')===phone);
@@ -891,6 +951,47 @@ function assignmentRows(list){
  return list.slice().reverse().map(a=>{const c=store.courses.find(x=>x.id===a.courseId);
   return `<div class="admin-row"><span><b>${a.name}</b> • ${a.phone||''}<br><small>${c?c.title:''} — ${a.text}</small></span>
   ${a.phone?`<a class="btn small ghost" target="_blank" href="https://wa.me/88${a.phone.replace(/\D/g,'')}">WhatsApp</a>`:''}</div>`}).join('')||'<p style="color:var(--mut)">এখনো কোনো অ্যাসাইনমেন্ট জমা পড়েনি।</p>'}
+
+/* ===== অভিধান, ব্যাকরণ, টিপস, XP, উচ্চারণ ===== */
+const vocab=[['نُور','নূর','আলো','nur'],['كِتَاب','কিতাব','বই','kitab'],['سَلَام','সালাম','শান্তি','salam'],['رَحْمَة','রহমত','দয়া','rahmah'],['عِلْم','ইলম','জ্ঞান','ilm'],['قَلْب','কলব','অন্তর','qalb'],['هُدًى','হুদা','পথনির্দেশ','huda'],['صَبْر','সবর','ধৈর্য','sabr'],['بَيْت','বাইত','ঘর','bayt'],['مَاء','মা','পানি','ma'],['بَاب','বাব','দরজা','bab'],['قَلَم','কলম','কলম','qalam'],['مَسْجِد','মসজিদ','মসজিদ','masjid'],['شَمْس','শামস','সূর্য','shams'],['قَمَر','কমর','চাঁদ','qamar'],['أَرْض','আরদ','জমিন/পৃথিবী','ard'],['سَمَاء','সামা','আকাশ','sama'],['رَجُل','রজুল','পুরুষ/লোক','rajul'],['اِمْرَأَة','ইমরাআহ','নারী','imraah'],['وَلَد','ওয়ালাদ','ছেলে/সন্তান','walad'],['أَب','আব','পিতা','ab'],['أُمّ','উম্ম','মাতা','umm'],['أَخ','আখ','ভাই','akh'],['يَوْم','ইয়াওম','দিন','yawm'],['لَيْل','লাইল','রাত','layl'],['حَقّ','হক','সত্য','haqq'],['بَاطِل','বাতিল','মিথ্যা/অসত্য','batil'],['خَيْر','খাইর','কল্যাণ/ভালো','khayr'],['شَرّ','শারর','অকল্যাণ/মন্দ','sharr'],['حَيَاة','হায়াত','জীবন','hayah'],['مَوْت','মাউত','মৃত্যু','mawt'],['جَنَّة','জান্নাহ','জান্নাত','jannah'],['نَار','নার','আগুন/জাহান্নাম','nar'],['طَرِيق','তরীক','পথ','tariq'],['كَلَام','কালাম','কথা','kalam'],['عَمَل','আমল','কাজ','amal'],['إِيمَان','ঈমান','বিশ্বাস','iman'],['صَلَاة','সালাত','নামাজ','salah'],['زَكَاة','যাকাত','যাকাত','zakat'],['صَوْم','সাওম','রোজা','sawm'],['حَجّ','হজ্জ','হজ্জ','hajj'],['قُرْآن','কুরআন','কুরআন','quran'],['رَسُول','রাসূল','বার্তাবাহক','rasul'],['نَبِيّ','নবী','নবী','nabi'],['مَلَك','মালাক','ফেরেশতা','malak'],['شَيْطَان','শাইতান','শয়তান','shaytan'],['دُنْيَا','দুনিয়া','পৃথিবীর জীবন','dunya'],['آخِرَة','আখিরাহ','পরকাল','akhirah']];
+function renderDict(){const q=($('dictSearch').value||'').trim().toLowerCase();
+ const list=vocab.filter(v=>!q||v.join(' ').toLowerCase().includes(q));
+ $('dictGrid').innerHTML=list.map(v=>`<div class="card" style="text-align:center;padding:18px">
+ <div class="ar" style="font-size:38px;color:var(--green)">${v[0]}</div>
+ <b>${v[1]}</b> — ${v[2]}<br><button class="btn small ghost" style="margin-top:8px" onclick="speakArabic('${v[0]}')">🔊 উচ্চারণ</button></div>`).join('')||
+ '<p style="color:var(--mut)">এই শব্দটি অভিধানে পাওয়া যায়নি।</p>'}
+function speakArabic(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
+ catch(e){toast('এই ব্রাউজারে উচ্চারণ শোনা যাচ্ছে না')}}
+function renderGrammar(){
+ const pron=[['أَنَا','আমি'],['نَحْنُ','আমরা'],['أَنْتَ','তুমি (পুরুষ)'],['أَنْتِ','তুমি (নারী)'],['هُوَ','সে (পুরুষ)'],['هِيَ','সে (নারী)'],['هُمْ','তারা (পুরুষ)'],['هُنَّ','তারা (নারী)']];
+ $('pronounTable').innerHTML=pron.map(p=>`<div class="admin-row"><span class="ar" style="font-size:24px;color:var(--green)">${p[0]}</span><span>${p[1]}</span><button class="btn small ghost" onclick="speakArabic('${p[0]}')">🔊</button></div>`).join('');
+ const verb=[['كَتَبَ','সে লিখল (অতীত)'],['كَتَبْتُ','আমি লিখলাম'],['كَتَبْتَ','তুমি লিখলে'],['يَكْتُبُ','সে লেখে (বর্তমান)'],['أَكْتُبُ','আমি লিখি'],['اُكْتُبْ','লেখো (নির্দেশ)']];
+ $('verbTable').innerHTML=verb.map(p=>`<div class="admin-row"><span class="ar" style="font-size:24px;color:var(--green)">${p[0]}</span><span>${p[1]}</span><button class="btn small ghost" onclick="speakArabic('${p[0]}')">🔊</button></div>`).join('')}
+function renderArticles(){
+ $('articleGrid').innerHTML=store.articles.slice().reverse().map(a=>`<div class="card"><div class="ico">✍️</div><h3>${a.title}</h3><p>${a.body}</p></div>`).join('')}
+function addArticle(){const title=$('artTitle').value.trim(),body=$('artBody').value.trim();
+ if(title.length<3||body.length<10){toast('শিরোনাম ও লেখা দিন');return}
+ store.articles.push({id:'art-'+Date.now(),title,body});saveStore();renderArticles();renderDash();toast('লেখা প্রকাশিত হয়েছে ✓')}
+function bookOneToOne(e){e.preventDefault();const name=$('ooName').value.trim(),phone=$('ooPhone').value.trim();
+ if(!/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g,''))){toast('সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন');return false}
+ const when=($('ooDate').value||'তারিখ জানানো হয়নি')+' '+($('ooTime').value||'');
+ store.enrollments.push({id:'oo-'+Date.now(),name,phone,course:'1-to-1 আরবি পাঠ ('+$('ooDur').value+')',who:$('ooAge').value,level:'',time:when,status:'new',at:new Date().toISOString()});saveStore();
+ window.open('https://wa.me/8801977783811?text='+encodeURIComponent(`আসসালামু আলাইকুম। আমি 1-to-1 আরবি পাঠ বুক করতে চাই।\nনাম: ${name}\nমোবাইল: ${phone}\nতারিখ ও সময়: ${when}\nমেয়াদ: ${$('ooDur').value}\nধরন: ${$('ooAge').value}`),'_blank');
+ toast('বুকিং আবেদন পাঠানো হয়েছে ✓ WhatsApp-এ Send চাপুন');e.target.reset();return false}
+function updateStreak(){const today=new Date().toDateString();
+ let st=JSON.parse(localStorage.getItem('arabishikha-streak')||'{"days":0,"last":""}');
+ if(st.last!==today){const yesterday=new Date(Date.now()-86400000).toDateString();
+  st.days=st.last===yesterday?st.days+1:1;st.last=today;
+  localStorage.setItem('arabishikha-streak',JSON.stringify(st))}
+ return st.days}
+function shareReport(){const knownN=JSON.parse(localStorage.getItem('arabishikha-known')||'[]').length;
+ const best=+(localStorage.getItem('arabishikha-exam-best')||0);
+ const text=`আমার ArabiShikha রিপোর্ট কার্ড\nশেখা কুরআনী শব্দ: ${knownN}/১০\nMCQ পরীক্ষায় সেরা: ${best}/১০\nধারাবাহিক দিন: ${updateStreak()} দিন\nআরবি শিখুন: ${location.href.split('#')[0]}`;
+ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')}
+function toggleFont(){document.body.classList.toggle('big');
+ toast(document.body.classList.contains('big')?'লেখা বড় করা হয়েছে':'লেখা স্বাভাবিক আকারে ফিরেছে')}
+$('dictSearch').addEventListener('input',renderDict);
+renderDict();renderGrammar();renderArticles();
 renderAnnouncement();renderCourses();renderInstructors();renderMyLearning();
 </script>
 </body>
