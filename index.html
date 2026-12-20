@@ -311,6 +311,7 @@ body.big{font-size:18.5px}body.big p,body.big li{font-size:1.06em}
 <section class="alt" id="curriculum"><div class="wrap">
 <div class="sec-head"><div class="tag">ক্লাসের বিষয়সমূহ</div><h2>পাঠ্যক্রম: ৮ মডিউল, ৩২ পাঠ</h2><p>প্রতিটি মডিউলে ক্লিক করে পাঠগুলো দেখুন। খুঁজতে চাইলে নিচে লিখুন।</p></div>
 <div class="searchbar"><input id="lessonSearch" type="search" placeholder="🔍 পাঠ খুঁজুন… যেমন: সর্বনাম, সূরা, ক্রিয়া"></div>
+<div class="tool" style="margin-bottom:16px"><b>আমার পাঠের অগ্রগতি</b> <span id="lessonProgressText" style="color:var(--mut)"></span><div style="height:12px;background:var(--line);border-radius:99px;margin-top:10px;overflow:hidden"><div id="lessonProgress" style="height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:99px;transition:width .4s"></div></div><small style="color:var(--mut)">পাঠ শেষ হলে পাশের ঘরে টিক দিন — অগ্রগতি এই ফোনেই সংরক্ষিত থাকবে।</small></div>
 <div id="modules"></div>
 <p id="noLesson" style="display:none;text-align:center;color:var(--mut)">এই নামে কোনো পাঠ পাওয়া যায়নি। অন্য শব্দে খুঁজুন।</p>
 </div></section>
@@ -584,8 +585,18 @@ const modules=[
 ];
 $('modules').innerHTML=modules.map((m,i)=>`<div class="module" data-text="${(m[0]+m[1]+m[2].map(l=>l[0]).join(' ')).toLowerCase()}">
 <button onclick="this.parentElement.classList.toggle('open')"><span class="num">${'১২৩৪৫৬৭৮'[i]}</span><span><h3>${m[0]}</h3><span class="sub">${m[1]} • ৪টি পাঠ</span></span><span class="chev">⌄</span></button>
-<ul class="lessons">${m[2].map(l=>`<li><span>${l[0]}</span><span class="ar">${l[1]}</span></li>`).join('')}</ul></div>`).join('');
+<ul class="lessons">${m[2].map((l,j)=>`<li><label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" class="lessonDone" data-k="${i}-${j}" onchange="toggleLesson(this)" style="width:20px;height:20px;accent-color:var(--green)"><span>${l[0]}</span></label><span class="ar">${l[1]}</span></li>`).join('')}</ul></div>`).join('');
 document.querySelector('.module').classList.add('open');
+let doneLessons=JSON.parse(localStorage.getItem('arabishikha-lessons')||'[]');
+function renderLessonProgress(){document.querySelectorAll('.lessonDone').forEach(c=>c.checked=doneLessons.includes(c.dataset.k));
+ const pct=Math.round(doneLessons.length/32*100);
+ $('lessonProgress').style.width=pct+'%';
+ $('lessonProgressText').textContent='— '+bn(doneLessons.length)+'/৩২ পাঠ ('+bn(pct)+'%)'}
+function toggleLesson(c){doneLessons=c.checked?[...new Set([...doneLessons,c.dataset.k])]:doneLessons.filter(k=>k!==c.dataset.k);
+ localStorage.setItem('arabishikha-lessons',JSON.stringify(doneLessons));renderLessonProgress();
+ if(c.checked)toast('মাশাআল্লাহ! পাঠ সম্পন্ন ✓')}
+renderLessonProgress();
+
 $('lessonSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();let shown=0;
 document.querySelectorAll('.module').forEach(m=>{const hit=!q||m.dataset.text.includes(q);m.style.display=hit?'':'none';if(hit){shown++;if(q)m.classList.add('open')}});
 $('noLesson').style.display=shown?'none':'block'});
