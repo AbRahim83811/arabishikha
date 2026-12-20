@@ -397,6 +397,19 @@ body.big{font-size:18.5px}body.big p,body.big li{font-size:1.06em}
 <div class="card"><div class="ico">👨‍🏫</div><h3>একক (1-to-1) পাঠ</h3><p>নিজের সময় ও গতিতে শিক্ষকের সঙ্গে সরাসরি পাঠ — নিচে বুক করুন।</p></div>
 </div></div></section>
 
+
+<section id="alphabet"><div class="wrap">
+<div class="sec-head"><div class="tag">ফ্রি শেখা</div><h2>আরবি হরফ ও সংখ্যা</h2><p>যেকোনো হরফে চাপ দিলে নাম ও উচ্চারণ শুনতে পাবেন। সাইনআপ ছাড়াই ফ্রি।</p></div>
+<div id="alphabetGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px"></div>
+<h3 style="margin:26px 0 12px;color:var(--green2);text-align:center">আরবি সংখ্যা ১–১০</h3>
+<div id="numberGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px"></div>
+<div class="tool" style="margin-top:26px;text-align:center">
+<div class="tag" style="color:var(--gold);font-weight:700">আজকের দোয়া</div>
+<div class="ar" id="duaAr" style="font-size:30px;color:var(--green);margin:10px 0"></div>
+<p id="duaBn" style="color:var(--mut)"></p>
+<button class="btn small ghost" onclick="speakArabic(document.getElementById('duaAr').textContent)">🔊 দোয়া শুনুন</button>
+<button class="btn small ghost" onclick="nextDua()">আরেকটি দোয়া ↻</button>
+</div></div></section>
 <section id="dictionary"><div class="wrap">
 <div class="sec-head"><div class="tag">ফ্রি অভিধান</div><h2>কুরআনী শব্দের অভিধান</h2><p>বাংলা অর্থ বা আরবি শব্দ লিখে খুঁজুন, উচ্চারণও শুনতে পারবেন। সাইনআপ ছাড়াই ফ্রি।</p></div>
 <div class="searchbar"><input id="dictSearch" type="search" placeholder="🔍 খুঁজুন… যেমন: আলো, نور, nur"></div>
@@ -1027,7 +1040,23 @@ function toggleFont(){document.body.classList.toggle('big');
  toast(document.body.classList.contains('big')?'লেখা বড় করা হয়েছে':'লেখা স্বাভাবিক আকারে ফিরেছে')}
 $('dictSearch').addEventListener('input',renderDict);
 renderDict();renderGrammar();renderArticles();
+/* হরফ, সংখ্যা, দোয়া */
+const letters=[['ا','আলিফ'],['ب','বা'],['ت','তা'],['ث','ছা'],['ج','জীম'],['ح','হা'],['خ','খা'],['د','দাল'],['ذ','যাল'],['ر','রা'],['ز','যা'],['س','সীন'],['ش','শীন'],['ص','সোয়াদ'],['ض','দোয়াদ'],['ط','তোয়া'],['ظ','যোয়া'],['ع','আইন'],['غ','গাইন'],['ف','ফা'],['ق','ক্বাফ'],['ك','কাফ'],['ل','লাম'],['م','মীম'],['ن','নূন'],['ه','হা'],['و','ওয়াও'],['ي','ইয়া']];
+$('alphabetGrid').innerHTML=letters.map(l=>`<button onclick="speakArabic('${l[0]}')" style="background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 4px;cursor:pointer;font-family:inherit"><span class="ar" style="font-size:34px;color:var(--green);display:block">${l[0]}</span><small>${l[1]}</small></button>`).join('');
+const nums=[['١','وَاحِد','এক'],['٢','اِثْنَان','দুই'],['٣','ثَلَاثَة','তিন'],['٤','أَرْبَعَة','চার'],['٥','خَمْسَة','পাঁচ'],['٦','سِتَّة','ছয়'],['٧','سَبْعَة','সাত'],['٨','ثَمَانِيَة','আট'],['٩','تِسْعَة','নয়'],['١٠','عَشَرَة','দশ']];
+$('numberGrid').innerHTML=nums.map(n=>`<button onclick="speakArabic('${n[1]}')" style="background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 4px;cursor:pointer;font-family:inherit"><span class="ar" style="font-size:30px;color:var(--green);display:block">${n[0]} ${n[1]}</span><small>${n[2]}</small></button>`).join('');
+const duas=[['رَبِّ زِدْنِي عِلْمًا','হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন। (ত্বা-হা ২০:১১৪)'],
+['اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا','হে আল্লাহ, আমি আপনার কাছে উপকারী জ্ঞান চাই। (ইবনে মাজাহ)'],
+['رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً','হে আমাদের রব, দুনিয়ায় কল্যাণ দিন ও আখিরাতেও কল্যাণ দিন। (বাকারা ২:২০১)'],
+['حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ','আল্লাহই আমাদের জন্য যথেষ্ট, তিনি উত্তম কর্মবিধায়ক। (আলে ইমরান ৩:১৭৩)']];
+let duaIdx=new Date().getDate()%duas.length;
+function showDua(){$('duaAr').textContent=duas[duaIdx][0];$('duaBn').textContent=duas[duaIdx][1]}
+function nextDua(){duaIdx=(duaIdx+1)%duas.length;showDua()}
+showDua();
+
 renderAnnouncement();renderCourses();renderInstructors();renderMyLearning();
 </script>
+<button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="উপরে যান" style="position:fixed;right:16px;bottom:86px;width:46px;height:46px;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.25);display:none;z-index:60">↑</button>
+<script>addEventListener("scroll",()=>{document.getElementById("toTop").style.display=scrollY>600?"block":"none"})</script>
 </body>
 </html>
