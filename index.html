@@ -717,9 +717,9 @@ function renderDash(){const b=$('dashBody');
  const myId=session.role==='admin'?'abdur':session.instructorId;
  const mine=store.courses.filter(c=>c.instructor===myId);
  h+=`<h3 style="margin:18px 0 10px;color:var(--green2)">📚 আমার কোর্স (${bn(mine.length)})</h3>`+
-  (mine.map(c=>`<div class="admin-row"><span><b>${c.title}</b> <span class="status ${c.status==='published'?'ok':''}">${{published:'প্রকাশিত',pending:'অনুমোদনের অপেক্ষায়',soon:'শীঘ্রই আসছে',draft:'খসড়া'}[c.status]||c.status}</span><br><small>${c.cat} • ${c.lessons}</small></span></div>`).join('')||'<p style="color:var(--mut)">এখনো কোনো কোর্স নেই। নিচে প্রথম কোর্সটি যোগ করুন।</p>');
+  (mine.map(c=>`<div class="admin-row"><span><b>${c.title}</b> <span class="status ${c.status==='published'?'ok':''}">${{published:'প্রকাশিত',pending:'অনুমোদনের অপেক্ষায়',soon:'শীঘ্রই আসছে',draft:'খসড়া'}[c.status]||c.status}</span><br><small>${c.cat} • ${c.lessons}</small></span><button class="btn small ghost" onclick="editCourse('${c.id}')">✏️ আপডেট</button></div>`).join('')||'<p style="color:var(--mut)">এখনো কোনো কোর্স নেই। নিচে প্রথম কোর্সটি যোগ করুন।</p>');
  h+=instructorExtra(myId);
- h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">➕ নতুন কোর্স আপলোড</h3>
+ h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">➕ নতুন কোর্স আপলোড / কোর্স আপডেট</h3>
  <div class="field"><label>কোর্সের নাম *</label><input id="ncTitle" placeholder="যেমন: তাজউইদ শিক্ষা কোর্স"></div>
  <div class="grid2"><div class="field"><label>বিভাগ</label><select id="ncCat"><option>প্রাথমিক আরবি</option><option>কুরআনী আরবি</option><option>আরবি ব্যাকরণ</option><option>আরবি কথোপকথন</option><option>শিশুদের আরবি</option><option>নারীদের আরবি</option></select></div>
  <div class="field"><label>স্তর</label><select id="ncLevel"><option>শূন্য থেকে</option><option>প্রাথমিক</option><option>মধ্যম</option><option>উন্নত</option><option>শিশু</option></select></div></div>
@@ -738,8 +738,26 @@ function approveInst(id){const i=store.instructors.find(x=>x.id===id);if(i){i.st
 function approveCourse(id){const c=store.courses.find(x=>x.id===id);if(c){c.status='published';saveStore();renderCourses();renderInstructors();
 
 renderDash();toast('কোর্স প্রকাশিত হয়েছে ✓')}}
+let editingCourseId=null;
+function editCourse(id){const c=store.courses.find(x=>x.id===id);if(!c)return;
+ editingCourseId=id;
+ $('ncTitle').value=c.title;$('ncCat').value=c.cat;$('ncLevel').value=c.level;
+ $('ncLessons').value=c.lessons;$('ncFee').value=c.fee;$('ncDesc').value=c.desc||'';
+ $('ncSyllabus').value=Array.isArray(c.syllabus)?c.syllabus.join('\n'):(c.syllabus||'');
+ $('ncBatch').value=c.batchDate||c.batch||'';$('ncVideo').value=c.video||'';$('ncNote').value=c.note||'';
+ $('ncTitle').scrollIntoView({behavior:'smooth',block:'center'});
+ toast('কোর্সের তথ্য ফর্মে বসানো হয়েছে — বদলে “কোর্স জমা দিন” চাপুন')}
 function addCourse(){const title=$('ncTitle').value.trim();if(title.length<4){toast('কোর্সের নাম লিখুন');return}
  const myId=session.role==='admin'?'abdur':session.instructorId;
+ if(editingCourseId){const c=store.courses.find(x=>x.id===editingCourseId);
+  if(c&&(session.role==='admin'||c.instructor===myId)){
+   Object.assign(c,{title,cat:$('ncCat').value,level:$('ncLevel').value,
+    lessons:$('ncLessons').value.trim()||'বিস্তারিত শীঘ্রই',fee:$('ncFee').value.trim()||'ফি জানতে WhatsApp করুন',
+    desc:$('ncDesc').value.trim(),syllabus:$('ncSyllabus').value.trim(),
+    batchDate:$('ncBatch').value,video:$('ncVideo').value.trim(),note:$('ncNote').value.trim()});
+   if(session.role!=='admin')c.status='pending';
+   editingCourseId=null;saveStore();renderCourses();renderInstructors();renderDash();
+   toast(session.role==='admin'?'কোর্স আপডেট হয়েছে ✓':'আপডেট জমা হয়েছে — অ্যাডমিন অনুমোদন করলে প্রকাশ পাবে ✓');return}}
  store.courses.push({id:'course-'+Date.now(),title,cat:$('ncCat').value,level:$('ncLevel').value,
   lessons:$('ncLessons').value.trim()||'বিস্তারিত শীঘ্রই',fee:$('ncFee').value.trim()||'ফি জানতে WhatsApp করুন',
   instructor:myId,status:session.role==='admin'?'published':'pending',cover:'ع',
@@ -771,7 +789,7 @@ function adminExtra(){
 
  h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">📚 সব কোর্স (${bn(store.courses.length)})</h3>`+
  store.courses.map(c=>`<div class="admin-row"><span><b>${c.title}</b> <span class="status ${c.status==='published'?'ok':''}">${{published:'প্রকাশিত',pending:'অপেক্ষমাণ',soon:'শীঘ্রই',draft:'খসড়া'}[c.status]||c.status}</span><br><small>${instName(c.instructor)} • সেল ${bn(courseSales(c.id).length)}টি • ${money(courseTotal(c.id))}</small></span>
- <button class="btn small ghost" onclick="toggleCourse('${c.id}')">${c.status==='published'?'লুকিয়ে রাখুন':'প্রকাশ করুন'}</button></div>`).join('');
+ <span><button class="btn small ghost" onclick="editCourse('${c.id}')">✏️ আপডেট</button> <button class="btn small ghost" onclick="toggleCourse('${c.id}')">${c.status==='published'?'লুকিয়ে রাখুন':'প্রকাশ করুন'}</button></span></div>`).join('');
 
  h+=`<h3 style="margin:22px 0 10px;color:var(--green2)">🎓 ভর্তি আবেদন (${bn(store.enrollments.length)})</h3>`+
  (store.enrollments.slice().reverse().map(e=>`<div class="admin-row"><span><b>${e.name}</b> • ${e.phone}<br><small>${e.course} • ${new Date(e.at).toLocaleDateString('bn-BD')}</small></span>
