@@ -742,11 +742,57 @@ function openCourse(id){const c=store.courses.find(x=>x.id===id);if(!c)return;
  <div class="field"><label>মোবাইল</label><input id="asPhone" inputmode="tel" placeholder="01XXXXXXXXX"></div>
  <div class="field"><label>আপনার উত্তর / কাজ</label><textarea id="asText" rows="3" placeholder="শিক্ষকের দেওয়া কাজটি এখানে লিখুন"></textarea></div>
  <button class="btn small gold" onclick="submitAssignment('${c.id}')">অ্যাসাইনমেন্ট জমা দিন</button>
- ${c.status==='published'?`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="openPay('${c.id}')">💳 পেমেন্ট করে ভর্তি হোন — ${c.fee}</button>`:''}
+ ${c.status==='published'?(myEnrolled().includes(c.id)?`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="openClassroom('${c.id}')">▶️ ক্লাসে যান</button>`:isFreeCourse(c)?`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="openFreeEnroll('${c.id}')">🎓 ফ্রি এনরোল করে ক্লাস শুরু করুন</button>`:`<button class="btn gold" style="width:100%;margin-bottom:10px" onclick="openPay('${c.id}')">💳 পেমেন্ট করে ভর্তি হোন — ${c.fee}</button>`):''}
  ${c.status==='published'?`<button class="btn gold" style="width:100%" onclick="enrollCourse('${c.title.replace(/'/g,"")}')">এই কোর্সে ভর্তি হোন</button>`:`<button class="btn ghost" style="width:100%" onclick="enrollCourse('${c.title.replace(/'/g,"")} (শীঘ্রই)')">আগ্রহ জানিয়ে রাখুন</button>`}`;
  $('courseModal').classList.add('on')}
 function enrollCourse(t){$('courseModal').classList.remove('on');const sel=$('fCourse');[...sel.options].forEach(o=>{if(o.text===t)sel.value=o.text});document.getElementById('enroll').scrollIntoView({behavior:'smooth'});toast('কোর্সটি ফর্মে বসিয়ে দিয়েছি ✓')}
 
+
+const myEnrolledKey='my-enrolled-'+location.hostname;
+const myEnrolled=()=>JSON.parse(localStorage.getItem(myEnrolledKey)||'[]');
+const markEnrolled=id=>{const a=myEnrolled();if(!a.includes(id)){a.push(id);localStorage.setItem(myEnrolledKey,JSON.stringify(a))}};
+const isFreeCourse=c=>feeAmount(c)===0;
+function openFreeEnroll(id){const c=store.courses.find(x=>x.id===id);if(!c)return;
+ if(myEnrolled().includes(id)){openClassroom(id);return}
+ $('modalBody').innerHTML=`<div style="text-align:center"><div style="font-size:48px">🎓</div>
+ <h3 style="font-size:24px;color:var(--green2)">ফ্রি এনরোল করে ক্লাস শুরু করুন</h3>
+ <p><b>${c.title}</b><br>👨‍🏫 ${instName(c.instructor)} • 📚 ${c.lessons}<br><span class="status ok">সম্পূর্ণ ফ্রি — কোনো পেমেন্ট লাগবে না</span></p></div>
+ <div class="field" style="margin-top:14px"><label>আপনার নাম *</label><input id="feName"></div>
+ <div class="field"><label>মোবাইল নম্বর *</label><input id="fePhone" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+ <button class="btn gold" style="width:100%" onclick="submitFreeEnroll('${c.id}')">এনরোল করে সরাসরি ক্লাসে যান ▶️</button>
+ <button class="btn ghost" style="width:100%;margin-top:8px" onclick="openCourse('${c.id}')">← কোর্সে ফিরে যান</button>`;
+ $('courseModal').classList.add('on')}
+function submitFreeEnroll(id){const c=store.courses.find(x=>x.id===id);
+ const name=$('feName').value.trim(),phone=$('fePhone').value.trim();
+ if(!name||!/^01[3-9]\d{8}$/.test(phone)){toast('নাম ও সঠিক মোবাইল নম্বর দিন');return}
+ if(!store.payments.find(p=>p.courseId===id&&p.phone===phone&&p.status==='verified')){
+  store.payments.push({id:'pay'+Date.now(),courseId:id,name,phone,method:'ফ্রি',from:'',trx:'',amount:0,status:'verified',enrolled:true,at:Date.now()});
+  store.sales.push({id:'s'+Date.now(),courseId:id,student:name,amount:0,share:store.paySettings.share||70,method:'ফ্রি',at:Date.now()});
+  store.enrollments.push({id:'en'+Date.now(),course:c.title,name,phone,level:'ফ্রি এনরোল',status:'ভর্তি হয়েছে ✓',at:Date.now()});}
+ saveStore();markEnrolled(id);renderCourses();renderMyLearning();
+ toast('আলহামদুলিল্লাহ! এনরোল সম্পন্ন — ক্লাসে স্বাগতম 🎓');
+ openClassroom(id)}
+function openClassroom(id){const c=store.courses.find(x=>x.id===id);if(!c)return;
+ const lessons=(c.syllabus||'').split('\n').filter(Boolean);
+ const doneKey='class-done-'+location.hostname+'-'+id;
+ const done=JSON.parse(localStorage.getItem(doneKey)||'[]');
+ const pct=lessons.length?Math.round(done.length/lessons.length*100):0;
+ $('modalBody').innerHTML=`<div style="text-align:center"><div style="font-size:44px">▶️</div>
+ <h3 style="font-size:24px;color:var(--green2)">${c.title}</h3>
+ <p>👨‍🏫 ${instName(c.instructor)} • 📚 ${c.lessons} ${isFreeCourse(c)?'• <span class="status ok">ফ্রি কোর্স</span>':''}</p>
+ <div class="progress" style="margin:12px 0"><i style="width:${pct}%"></i></div>
+ <p><b>আপনার অগ্রগতি: ${bn(done.length)}/${bn(lessons.length)} পাঠ (${bn(pct)}%)</b></p></div>
+ ${c.video?`<a class="btn gold" style="width:100%;margin:10px 0" target="_blank" href="${c.video}">🎬 ভিডিও ক্লাস দেখুন</a>`:''}
+ ${c.note?`<a class="btn ghost" style="width:100%;margin:6px 0" target="_blank" href="${c.note}">📄 ক্লাসের নোট / PDF</a>`:''}
+ <h4 style="color:var(--green2);margin:18px 0 10px">📖 ক্লাসের পাঠসমূহ</h4>
+ ${lessons.map((l,i)=>`<label class="admin-row" style="cursor:pointer"><span><input type="checkbox" ${done.includes(i)?'checked':''} onchange="toggleLesson('${id}',${i},this.checked)" style="width:20px;height:20px;vertical-align:middle"> <b>পাঠ ${bn(i+1)}:</b> ${l}</span><span class="status ${done.includes(i)?'ok':''}">${done.includes(i)?'সম্পন্ন ✓':'বাকি'}</span></label>`).join('')||'<p style="color:var(--mut)">পাঠের তালিকা শীঘ্রই যোগ হবে, ইনশাআল্লাহ।</p>'}
+ <div class="row" style="margin-top:16px">
+ <button class="btn small" onclick="document.getElementById('courseModal').classList.remove('on');document.getElementById('exam').scrollIntoView({behavior:'smooth'})">📝 MCQ পরীক্ষা দিন</button>
+ <a class="btn small ghost" target="_blank" href="https://wa.me/8801977783811?text=${encodeURIComponent('আসসালামু আলাইকুম। '+c.title+' কোর্সের ক্লাস সম্পর্কে জানতে চাই।')}">💬 শিক্ষককে জিজ্ঞাসা করুন</a>
+ <button class="btn small ghost" onclick="openCourse('${c.id}')">কোর্সের বিস্তারিত</button></div>`;
+ $('courseModal').classList.add('on')}
+function toggleLesson(id,i,on){const k='class-done-'+location.hostname+'-'+id;let d=JSON.parse(localStorage.getItem(k)||'[]');
+ d=on?[...new Set([...d,i])]:d.filter(x=>x!==i);localStorage.setItem(k,JSON.stringify(d));openClassroom(id)}
 function feeAmount(c){if(!c)return 0;if(/ফ্রি|free/i.test(c.fee||''))return 0;const m=(c.fee||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g,'').match(/\d+/);return m?+m[0]:-1}
 function openPay(id){const c=store.courses.find(x=>x.id===id);if(!c)return;const amt=feeAmount(c);const ps=store.paySettings;
  const methods=[['বিকাশ (bKash)',ps.bkash],['নগদ (Nagad)',ps.nagad],['রকেট (Rocket)',ps.rocket],['ব্যাংক',ps.bank]].filter(x=>x[1]);
@@ -823,7 +869,7 @@ function openProfile(id){const i=store.instructors.find(x=>x.id===id);if(!i)retu
  ${c.desc?`<p style="margin:8px 0">${c.desc}</p>`:''}
  ${c.syllabus?`<details><summary style="cursor:pointer;color:var(--green);font-weight:700">পাঠ্যক্রম দেখুন</summary><ul class="checks">${c.syllabus.split('\n').filter(Boolean).map(l=>`<li>${l}</li>`).join('')}</ul></details>`:''}
  <div class="row" style="margin-top:10px"><button class="btn small" onclick="openCourse('${c.id}')">বিস্তারিত</button>
- ${c.status==='published'?`<button class="btn small gold" onclick="openPay('${c.id}')">💳 পেমেন্ট করে ভর্তি হোন</button>`:''}
+ ${c.status==='published'?(isFreeCourse(c)?`<button class="btn small gold" onclick="openFreeEnroll('${c.id}')">🎓 ফ্রি এনরোল করে ক্লাস করুন</button>`:`<button class="btn small gold" onclick="openPay('${c.id}')">💳 পেমেন্ট করে ভর্তি হোন</button>`):''}
  ${c.video?`<a class="btn small ghost" target="_blank" href="${c.video}">🎬 ভিডিও পাঠ</a>`:''}
  ${c.note?`<a class="btn small ghost" target="_blank" href="${c.note}">📄 নোট</a>`:''}</div></div>`}).join('')||'<p style="color:var(--mut)">এখনো কোনো কোর্স প্রকাশিত হয়নি।</p>'}
  <a class="btn gold" style="width:100%;margin-top:14px" target="_blank" href="https://wa.me/8801977783811?text=${encodeURIComponent('আসসালামু আলাইকুম। '+i.name+'-এর কোর্স সম্পর্কে জানতে চাই।')}">WhatsApp-এ জিজ্ঞাসা করুন</a>`;
@@ -1110,6 +1156,12 @@ function bookDemo(e){e.preventDefault();const name=$('dmName').value.trim(),phon
  toast('ডেমো বুকিং হয়েছে ✓ WhatsApp-এ Send চাপুন');e.target.reset();return false}
 function renderMyLearning(){
  const wl=$('wishList');if(!wl)return;
+ const enrolledCourses=store.courses.filter(c=>myEnrolled().includes(c.id));
+ const wlBox=wl.parentElement;
+ let ec=document.getElementById('myClasses');
+ if(!ec){ec=document.createElement('div');ec.id='myClasses';wlBox.insertBefore(ec,wlBox.firstChild)}
+ ec.innerHTML='<h3>▶️ আমার ক্লাস</h3>'+(enrolledCourses.map(c=>`<div class="admin-row"><span><b>${c.title}</b><br><small>${instName(c.instructor)} • ${c.lessons}</small></span><button class="btn small gold" onclick="openClassroom('${c.id}')">ক্লাসে যান ▶️</button></div>`).join('')||'<p style="color:var(--mut)">ফ্রি কোর্সে এনরোল করলেই ক্লাস এখানে আসবে।</p>')+'<h3 style="margin-top:22px">❤️ পছন্দের কোর্স</h3>';
+ wlBox.querySelector('h3').style.display='none';
  const items=store.courses.filter(c=>wish.includes(c.id));
  wl.innerHTML=items.map(c=>`<div class="admin-row"><span><b>${c.title}</b><br><small>${instName(c.instructor)} • ${c.fee}</small></span><button class="btn small" onclick="openCourse('${c.id}')">দেখুন</button></div>`).join('')||'<p style="color:var(--mut)">কোর্সের কার্ডে ♡ চাপলেই এখানে জমা হবে।</p>';
  const knownN=JSON.parse(localStorage.getItem('arabishikha-known')||'[]').length;
@@ -1124,7 +1176,7 @@ function renderMyLearning(){
  <p style="color:var(--mut);font-size:14.5px">প্রতিদিনের অনুশীলন ও লেভেল টেস্টের জন্য <a href="#tools" style="color:var(--green);text-decoration:underline">অনুশীলন অংশে</a> যান।</p>`}
 function findMyEnrollments(){const phone=$('myPhone').value.replace(/[\s-]/g,'');
  const mine=store.enrollments.filter(e=>e.phone.replace(/[\s-]/g,'')===phone);
- $('myEnrollments').innerHTML=mine.map(e=>`<div class="admin-row"><span><b>${e.course}</b><br><small>${new Date(e.at).toLocaleDateString('bn-BD')} • অবস্থা: ${{new:'নতুন',contacted:'যোগাযোগ হয়েছে',enrolled:'ভর্তি সম্পন্ন',paid:'পেমেন্ট হয়েছে'}[e.status]||e.status}</small></span></div>`).join('')||'<p style="color:var(--mut)">এই নম্বরে কোনো আবেদন পাওয়া যায়নি।</p>'}
+ $('myEnrollments').innerHTML=mine.map(e=>{const c=store.courses.find(x=>x.title===e.course);const ok=String(e.status).includes('ভর্তি');return `<div class="admin-row"><span><b>${e.course}</b><br><small>${new Date(e.at).toLocaleDateString('bn-BD')} • অবস্থা: ${{new:'নতুন',contacted:'যোগাযোগ হয়েছে',enrolled:'ভর্তি সম্পন্ন',paid:'পেমেন্ট হয়েছে'}[e.status]||e.status}</small></span>${ok&&c?`<button class="btn small gold" onclick="markEnrolled('${c.id}');openClassroom('${c.id}')">ক্লাসে যান ▶️</button>`:''}</div>`}).join('')||'<p style="color:var(--mut)">এই নম্বরে কোনো আবেদন পাওয়া যায়নি।</p>'}
 
 /* ===== MCQ পরীক্ষা ও অ্যাসাইনমেন্ট ===== */
 const examQ=[
