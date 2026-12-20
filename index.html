@@ -2,6 +2,12 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
+<meta name="theme-color" content="#0b5d43">
+<meta name="description" content="শূন্য থেকে আরবি ভাষা শেখা ও কুরআন বোঝার প্রথম ধাপ। শিক্ষক: আবদুর রহিম।">
+<meta property="og:title" content="ArabiShikha — আরবি শিখা">
+<meta property="og:description" content="শূন্য থেকে আরবি ভাষা শেখা ও কুরআন বোঝার প্রথম ধাপ। শিক্ষক: আবদুর রহিম।">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b5d43'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle' fill='%23c9a227' font-family='serif'%3E%D8%B9%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ArabiShikha — প্রাথমিক আরবি ভাষা শিক্ষা | আবদুর রহিম</title>
 <meta name="description" content="কুরআন বোঝার প্রথম ধাপ: শূন্য থেকে প্রাথমিক আরবি ভাষা শিক্ষা কোর্স। শিক্ষক: আবদুর রহিম, আরবি শিক্ষক, মাদরাসাতুস সুন্নাহ।">
@@ -206,6 +212,17 @@ footer b{color:var(--gold2)}
  .hero-grid{grid-template-columns:1fr}
 }
 img{max-width:100%}
+
+/* ===== সৌন্দর্য ও মসৃণতা ===== */
+html{scroll-behavior:smooth}
+::selection{background:#c9a227;color:#083f2e}
+.card,.course-card,.tool{transition:transform .25s ease,box-shadow .25s ease}
+.card:hover,.course-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(8,63,46,.14)}
+.btn{transition:transform .15s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.07)}.btn:active{transform:scale(.97)}
+section{scroll-margin-top:84px}
+:focus-visible{outline:3px solid #c9a227;outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 body.big{font-size:18.5px}body.big p,body.big li{font-size:1.06em}
 @media print{header,.sticky-cta,footer,.no-print{display:none!important}body{background:#fff}}
 </style>
